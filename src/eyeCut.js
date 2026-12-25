@@ -100,13 +100,42 @@ function redLine(ctx, p, eyeY) {
   ctx.restore()
 }
 
-function reveal(ctx, image, p, gap, eyeY, portrait) {
+// The painted corners of the mouth stay fixed. Add a tapered opening,
+// a shaded upper edge and reflected red light in the image's own coordinates.
+function speak(ctx, portrait, jaw) {
+  if (!jaw) return
+  ctx.save()
+  ctx.translate(portrait ? 483 : 843, portrait ? 735 : 682)
+  const open = 24 * jaw
+  ctx.beginPath()
+  ctx.moveTo(-88, 5)
+  ctx.bezierCurveTo(-52, -1, -18, -3, 0, -1)
+  ctx.bezierCurveTo(24, -3, 50, -2, 89, 5)
+  ctx.bezierCurveTo(39, 2 + open, -36, 2 + open, -88, 5)
+  ctx.closePath()
+  ctx.fillStyle = '#150206'
+  ctx.fill()
+  ctx.clip()
+  ctx.fillStyle = '#68101b'
+  ctx.beginPath()
+  ctx.ellipse(0, 7 + open * .82, 44, 10 * jaw, 0, 0, PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.moveTo(-59, .3)
+  ctx.quadraticCurveTo(0, -2.5, 56, .4)
+  ctx.quadraticCurveTo(-7, open * .46, -59, .3)
+  ctx.fillStyle = 'rgba(240,123,103,' + jaw * .8 + ')'
+  ctx.fill()
+  ctx.restore()
+}
+
+function reveal(ctx, image, p, gap, eyeY, portrait, beat) {
   if (!image?.naturalWidth) return
   const { width: w, height: h } = ctx.canvas
   const mark = portrait ? tall : wide
   const eyes = ease(7.93, 8.065, p)
   const face = ease(8.14, 8.62, p)
-  const pullback = ease(8.13, 8.84, p)
+  const pullback = ease(8.13, 8.69, p)
   const finalScale = max(min(w, h * 2.1) / image.width, h / image.height)
   const scale = mix(gap / mark.gap, finalScale, pullback)
   const x = mix(w / 2 - mark.x * scale, (w - image.width * scale) / 2, pullback)
@@ -117,6 +146,7 @@ function reveal(ctx, image, p, gap, eyeY, portrait) {
   if (face > 0) {
     ctx.globalAlpha = face
     ctx.drawImage(image, 0, 0)
+    speak(ctx, portrait, beat.jaw)
   }
 
   // Reveal only the painted eyes against black, then expose the rest of
@@ -173,12 +203,12 @@ function reveal(ctx, image, p, gap, eyeY, portrait) {
   }
 }
 
-export function eyeCut(ctx, frames, p, portrait) {
+export function eyeCut(ctx, frames, p, portrait, beat) {
   const {width:w, height:h} = ctx.canvas
   const gap = min(.55 * w, max(.427 * w, .59 * h))
   const eyeY = .455 * h
   darken(ctx, 1)
   if (p < 7.86) stare(ctx, frames.launch, p, gap, eyeY)
-  if (p > 7.93) reveal(ctx, portrait ? frames['bankai-vertical'] : frames.ichigo, p, gap, eyeY, portrait)
+  if (p > 7.93) reveal(ctx, portrait ? frames['bankai-vertical'] : frames.ichigo, p, gap, eyeY, portrait, beat)
   if (p > 7.82 && p < 8.16) redLine(ctx, p, eyeY)
 }

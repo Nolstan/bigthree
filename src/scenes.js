@@ -93,7 +93,7 @@ export const scenes = [
     art: 'ichigo',
     focus: '50%',
     color: '#ff3624',
-    alt: 'Bankai. Red lightning illuminates Ichigo Kurosaki’s eyes, his face half in shadow between two blades.',
+    alt: 'Red lightning illuminates Ichigo Kurosaki’s eyes. He says “Ban… Kai.”',
   },
 ]
 export const reunion = scenes.findIndex((scene) => scene.id === 'united')

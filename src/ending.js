@@ -1,4 +1,4 @@
-import { ease } from './timing'
+import { bankaiBeat, ease } from './timing'
 import { eyeCut } from './eyeCut'
 import { reunion, scenes } from './scenes'
 
@@ -207,6 +207,7 @@ export function createEnding(section) {
   const canvas = section.querySelector('canvas')
   const ctx = canvas.getContext('2d', { alpha: false })
   const titles = section.querySelectorAll('.closingTitle')
+  const speech = section.querySelector('.bankaiSpeech')
   const frames = {}
   let loaded, raf, disposed = false
   let page = 0, reduced = false
@@ -252,7 +253,12 @@ export function createEnding(section) {
     }
     title(0, ease(5.33, 5.56, p) * (1 - ease(6.2, 6.4, p)))
     title(1, ease(6.61, 6.91, p) * (1 - ease(7.3, 7.37, p)))
-    title(2, ease(8.74, 8.94, p))
+    const beat = bankaiBeat(p)
+    speech.hidden = beat.ban === 0
+    speech.style.opacity = beat.ban
+    speech.style.setProperty('--pause', beat.pause)
+    speech.style.setProperty('--kai', beat.kai)
+    title(2, beat.replay)
     if (p < 6.09 && !reduced) {
       handSigns(ctx, frames['hand-seals'], p)
     } else if (p < 6.48) {
@@ -265,7 +271,7 @@ export function createEnding(section) {
       const stance = plate(ctx, coil, portrait ? .485 : .683, 1, portrait ? .42 : .54, Infinity, 1.93)
       if (!reduced) steam(ctx, stance, ease(6.46, 7, p), portrait)
     } else {
-      eyeCut(ctx, frames, reduced && p === 8 ? 8.13 : p, portrait)
+      eyeCut(ctx, frames, reduced && p === 8 ? 8.13 : p, portrait, beat)
     }
     if (!reduced && p > 6.14 && p < 6.84) smoke(ctx,p,portrait)
   }

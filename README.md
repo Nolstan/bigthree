@@ -24,7 +24,7 @@ Use Node 20.19 or newer in the 20.x line, or 22.12 and above. The workspace has 
 - `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, silent navigation, reduced motion, WebGL fallback and resizing.
 - `TEST_BUILD=1 npm test` repeats those checks on the static build in `dist/`.
 - `node tests/touch.mjs` checks touchscreen card selection, vertical dragging in the throw area and direct access to the Gear 5 portrait.
-- `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the Gear Second hold, alignment of both pupils across the cut, reverse navigation, silence and reduced motion.
+- `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the Gear Second hold, pupil alignment across the cut, dialogue timing, reverse navigation, silence and reduced motion.
 - `node tests/accents.mjs` scrubs the four object effects and the reunion on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
 - `npm run screens` captures desktop and mobile views of the journey and film in `test-output/`. Use `node tests/covers.mjs` to check the cover alone at seven sizes.
 - `node tests/posters.mjs` rebuilds the four fallback WebPs from transparent WebGL frames. Run it after changing the models or the camera.
@@ -88,7 +88,7 @@ The English lines follow the linked editions, with capitalization adjusted for r
 | `#summoning` | Naruto Uzumaki | Five hand signs lead to a palm strike, a black ink seal and smoke |
 | `#gear-second` | Monkey D. Luffy | Steam rises as Luffy crouches. He holds the pose before looking up. |
 | `#pressure` | Spiritual Pressure | Luffy’s stare drains to black. A thin red line crosses the screen and Ichigo’s eyes appear in exactly the same positions. |
-| `#finale` | Ichigo Kurosaki | Bankai in a red-lit close-up, with options to start again or exit the film |
+| `#finale` | Ichigo Kurosaki | Ichigo says “Ban… Kai.” in a hand-lettered speech balloon. Start again or exit the film. |
 
 ## Implementation
 
@@ -100,7 +100,9 @@ GSAP ScrollTrigger maps the native scroll position to a continuous camera coordi
 
 `src/ending.js` draws five hand signs between 5.53 and 6.09. The palm lands at 6.09 and smoke clears to show Luffy. His pose and the steam hold between 7.00 and 7.30. The close-up takes over at 7.30.
 
-`src/eyeCut.js` uses the pupil positions in the three close-up illustrations to match the eyes on desktop and phone. The camera pushes in, the color drains away and a red line crosses the shared eyeline. A mask reveals Ichigo’s eyes first. The camera pulls back from 8.13 to 8.84 and the Bankai title settles by 8.94. Reduced motion selects still frames. The ending works without WebGL. Old `#impact` links open the new Spiritual Pressure chapter.
+`src/eyeCut.js` uses the pupil positions in the three close-up illustrations to match the eyes on desktop and phone. The camera pushes in, the color drains away and a red line crosses the shared eyeline. A mask reveals Ichigo’s eyes first. The camera pulls back from 8.13 to 8.69. The ending works without WebGL. Old `#impact` links open the new Spiritual Pressure chapter.
+
+Start at `#pressure` and scroll down to read the last line. `src/Bankai.jsx` draws the speech balloon and lettering as SVG. In `src/timing.js`, `bankaiBeat` coordinates the two lip movements, the three dots of the pause and the heavier second syllable. The first letters appear at 8.625, “Kai.” starts at 8.836 and the replay control appears at 8.92. Reduced motion and the direct `#finale` link show the completed line.
 
 The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the lathed straw hat, painted weave, sailboat and weapons. `src/effects.js` contains the GLSL particles, water and energy streams and instanced leaves and debris.
 

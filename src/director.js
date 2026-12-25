@@ -112,10 +112,11 @@ export function direct(root, setChapter) {
     // immediately takes it back, including during an action replay.
     requested = Math.round(to)
     const cursor = { p: from }
+    const finish = to === last && gap > .42
     travel = gsap.to(cursor, {
       p: to,
-      duration: to > reunion ? 1.4 : gap < 0.42 ? 1.12 : 0.94,
-      ease: gap < 0.42 ? 'none' : 'power2.inOut',
+      duration: finish ? 2.8 : to > reunion ? 1.4 : gap < 0.42 ? 1.12 : 0.94,
+      ease: finish ? 'power1.out' : gap < 0.42 ? 'none' : 'power2.inOut',
       onUpdate: () => setScroll(cursor.p),
       onComplete: () => { requested = null },
     })

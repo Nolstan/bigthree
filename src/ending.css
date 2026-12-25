@@ -63,11 +63,31 @@
   width: min(27vw, 47svh);
   left: 5.5%;
   bottom: 17%;
-  --line: 100%;
 }
 .bankai .brush {
-  margin: 3vh 0 0 1vw;
+  margin: 1vh 0 0;
   pointer-events: auto;
+}
+.bankaiSpeech {
+  position: absolute;
+  z-index: 1;
+  top: 46%;
+  left: calc(50% + min(28vw, 52svh));
+  width: min(31vw, 46svh);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(2px 4px 0 #08050488) drop-shadow(0 4px 11px #1b030540);
+}
+.bankaiSpeech svg { width: 100%; display: block }
+.bankaiSpeech .tailTall { display: none }
+.bankaiSpeech .banInk {
+  translate: 0 calc(13% * (1 - var(--kai)));
+}
+.pauseDots circle:nth-child(1) { opacity: calc(3 * var(--pause)) }
+.pauseDots circle:nth-child(2) { opacity: calc(3 * var(--pause) - 1) }
+.pauseDots circle:nth-child(3) { opacity: calc(3 * var(--pause) - 2) }
+.kaiInk {
+  opacity: var(--kai);
+  clip-path: inset(0 calc(100% * (1 - var(--kai))) 0 0);
 }
 .ending[hidden], .closingTitle[hidden] { display: none }
 .film[data-closing] .content, .film[data-closing] .print, .film[data-closing] .world { visibility: hidden }
@@ -82,8 +102,16 @@
 }
 @media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 13/10) {
   .second { top: 21%; bottom: auto }
+  .bankaiSpeech { top: 56%; left: 82%; width: 27vw }
 }
 @media (max-aspect-ratio: 9/10) {
+  .bankaiSpeech {
+    top: calc(46% + 23vw);
+    left: 75%;
+    width: 45vw;
+  }
+  .bankaiSpeech .tailTall { display: block }
+  .bankaiSpeech .tailWide { display: none }
   .summon, .second, .bankai {
     width: min(82vw, 57svh);
     left: 6vw;
@@ -94,6 +122,9 @@
   .closingTitle .heading { margin-left: .6em; font-size: 14px }
   .bankai .brush { margin-top: 1vh; height: 52px }
   .film .chapters .all button { font-size: clamp(24px, 7vw, 45px); min-height: max(48px, 7.6svh) }
+}
+@media (min-aspect-ratio: 9/16) and (max-aspect-ratio: 9/10) {
+  .bankaiSpeech { top: calc(36% + 39vw); left: 77%; width: min(42vw, 25svh) }
 }
 @media (max-width: 365px), (max-height: 480px) {
   .closingTitle .heading {font-size: 12px; gap: 7px}

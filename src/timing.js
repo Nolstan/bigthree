@@ -7,6 +7,18 @@ export function ease(a, b, t) {
   return u * u * (3 - 2 * u)
 }
 
+// Both the lettering and lip poses are functions of the same scroll coordinate.
+export function bankaiBeat(p) {
+  const ban = ease(8.625, 8.68, p)
+  const kai = ease(8.836, 8.893, p)
+  return {
+    ban, kai,
+    pause: ease(8.686, 8.784, p),
+    jaw: .67 * ban * (1 - ease(8.684, 8.754, p)) + kai * (1 - ease(8.894, 8.966, p)),
+    replay: ease(8.92, 8.978, p),
+  }
+}
+
 export function sampleBeat(out, index, time) {
   const age = time - CONTACT
   const elapsed = Math.max(0, age)

@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import './ending.css'
 import { BrushButton, Icon } from './Icons'
+import { Bankai } from './Bankai'
 import { scenes, last, chapter, reunion } from './scenes'
 import { direct, filmHeight } from './director'
 import { ChapterMenu, Header, Progress, Controls } from './Navigation'
@@ -116,9 +117,9 @@ export default function Film({ onExit }) {
             <div className="heading"><i /><span>Monkey D. Luffy</span><b lang="ja">ギア 2</b></div>
             <h2>Gear Second</h2>
           </div>
+          <Bankai />
           <div className="closingTitle bankai">
             <div className="heading"><i /><span>Ichigo Kurosaki</span><b lang="ja">卍解</b></div>
-            <h2>Bankai</h2>
             <BrushButton icon="replay" onClick={() => move(0)}>Start again</BrushButton>
           </div>
         </section>
