@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { strawHat, kunai, blade, fleet } from './models'
 import { clouds, flecks, fragments, stream, water } from './effects'
+import { accents, passage } from './cinematics'
+import { sampleBeat } from './timing'
 
 const pi = Math.PI
 const rail = (positions) => new T.CatmullRomCurve3(positions.map((p) => new T.Vector3(...p)))
@@ -133,6 +135,11 @@ export function createWorld(canvas, state, onTap) {
   const debug = context.getExtension('WEBGL_debug_renderer_info')
   const software =
     debug && /swiftshader|llvmpipe|software/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+  const action = accents(lightweight || software)
+  const rush = passage()
+  world.add(action.obj, rush.obj)
+  const beat = {}
+  let wasStill = false
   let px = 0,
     py = 0,
     local = 0,
@@ -194,7 +201,7 @@ export function createWorld(canvas, state, onTap) {
       Math.min(
         devicePixelRatio,
         lightweight ? 1.25 : 1.6,
-        Math.sqrt((software ? 660000 : 2100000) / (width * height)),
+        Math.sqrt((software ? 480000 : 2100000) / (width * height)),
       ) * quality,
     )
     renderer.setSize(width, height, false)
@@ -208,7 +215,8 @@ export function createWorld(canvas, state, onTap) {
       lastFrame = now
       return
     }
-    if (still && i === lastShot && !dirty) return
+    if (still && wasStill && i === lastShot && !dirty) return
+    wasStill = still
     const elapsed = (now - lastFrame) * 0.001
     if (!still && elapsed < 1 / (software ? 32 : lightweight ? 40 : 65) && i === lastShot) return
     if (!still && elapsed > 0.05 && elapsed < 0.5 && !dirty) slow++
@@ -221,7 +229,11 @@ export function createWorld(canvas, state, onTap) {
     const dt = clamp(elapsed, 0, 0.065)
     dirty = false
     lastFrame = now
-    t += still ? 0 : dt
+    sampleBeat(beat, i, still ? -1 : state.beat)
+    const { coil, swing, kick } = beat
+    // Ease the environment nearly to a stop on contact, while the action
+    // and audio continue on the director's real-time clock.
+    t += still ? 0 : dt * (1 - 0.93 * kick)
     const d = clamp(state.progress - i, -0.5, 0.5)
     if (lastShot !== i) {
       spin = desiredSpin = 0
@@ -239,26 +251,29 @@ export function createWorld(canvas, state, onTap) {
     px = still ? 0 : T.MathUtils.damp(px, state.x, 4.2, dt)
     py = still ? 0 : T.MathUtils.damp(py, state.y, 4.2, dt)
     const attack = still ? 0 : Math.exp(-2.6 * (t - arrived))
-    const power = still ? 0 : state.burst
+    const power = kick + Math.max(0, beat.beat) * 0.46
     const pulse = power + 0.64 * attack
     rails[i].getPoint(local + 0.5, pose)
     const wander = still ? 0 : Math.sin(t * 0.54) * 0.075
     spin = T.MathUtils.damp(spin, desiredSpin, drag ? 15 : 3.8, dt)
-    const az = pose.x + px * 0.22 + wander + power * 0.62 + spin
-    const el = pose.y + py * 0.13 + wander * 0.48
-    const dist = pose.z * (1 - power * 0.22) * (portrait ? Math.max(1.99, (1.01 * height) / width) : 1)
+    const direction = i % 2 ? 1 : -1
+    const arc = i === 3 ? 0.83 : i === 4 ? 0.18 : 0.39
+    const az = pose.x + px * 0.22 + wander + direction * arc * (swing - coil * 0.51) + spin
+    const el = pose.y + py * 0.13 + wander * 0.48 + (i === 1 ? 0.24 : -0.12) * (swing - coil)
+    const dolly = 1 - 0.12 * power + 0.085 * coil + (i === 4 ? 0.09 : 0.02) * swing
+    const dist = pose.z * dolly * (portrait ? Math.max(1.99, (1.01 * height) / width) : 1)
     eye.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist)
     camera.position.copy(eye)
     target.set(px * 0.11, -py * 0.1 + (i === 4 ? local : 0), 0)
     camera.lookAt(target)
-    camera.rotateZ((i % 2 ? 1 : -1) * (local * local * 0.95 + 0.085 * power) + px * 0.014)
-    camera.fov = 41 + Math.abs(local) * 14 + attack * 4 - 3 * power
+    camera.rotateZ(direction * (local * local * 0.95 + 0.104 * kick - 0.057 * coil) + px * 0.014)
+    camera.fov = 41 + Math.abs(local) * 14 + attack * 4 - 2.4 * power + 3.5 * swing
     const anchorX = i === 0 || i === 5 || portrait ? 0.5 : width / height < 1.25 ? 0.74 : 0.705
     const anchorY = portrait ? (height < 660 ? 0.273 : 0.297) : 0.49
     camera.setViewOffset(width, height, width * (0.5 - anchorX), height * (0.5 - anchorY), width, height)
     key.position.set(-2 + Math.cos(t * 0.55) * 1.6, 4, 3)
     rim.position.x = 3 * Math.sin(t * 0.65)
-    charge.intensity = 14 * pulse
+    charge.intensity = 14 * pulse + 3 * swing
     const prop = props[i]
     if (prop) {
       prop.position.y = still ? 0 : Math.sin(t * 1.18) * 0.095
@@ -270,19 +285,25 @@ export function createWorld(canvas, state, onTap) {
         )
         ship.position.set(3.45, -2.68 + Math.cos(t * 2.2) * 0.16, -1.1)
         ship.rotation.set(0, 0.43, Math.cos(t * 2.2) * 0.12)
-        if (i === 2) {
-          const spring = Math.sin((t - arrived) * 12) * attack
+        if (i === 1) {
+          prop.position.y += 0.32 * swing - 0.28 * coil
+          prop.rotation.z += 0.79 * swing - 0.26 * coil
+          ship.position.y += 0.49 * kick
+          ship.rotation.z += 0.37 * swing
+        } else {
+          const spring = Math.sin((t - arrived) * 12) * attack - beat.beat + 0.32 * coil
           prop.scale.set(1 + spring * 0.36, 1 - spring * 0.41, 1)
-          prop.rotation.z += local * 3.6 + power * 0.64
+          prop.rotation.z += local * 3.6 + beat.beat * 0.62 - coil * 0.17
+          prop.position.y += beat.beat * 0.53
         }
       } else if (i === 3) {
         prop.rotation.set(
           -0.09,
           0.28 * Math.sin(t * 0.83) + local * 2.1,
-          -0.71 + Math.sin(t * 0.75) * 0.16 - 1.25 * power,
+          -0.71 + Math.sin(t * 0.75) * 0.16 + 0.48 * coil - 2.6 * swing,
         )
       } else {
-        prop.rotation.set(0.04, 0.21 + Math.sin(t * 0.72) * 0.31, 0.51 - power * 1.5 + local * 0.4)
+        prop.rotation.set(0.04, 0.21 + Math.sin(t * 0.72) * 0.31, 0.51 + coil * 0.82 - swing * 2.12 + local * 0.4)
       }
     } else if (i === 5) {
       const fly = clamp(-local * 2.44, 0, 1)
@@ -295,6 +316,8 @@ export function createWorld(canvas, state, onTap) {
       })
     }
     for (const layer of layers[i]) layer.update(t, pulse)
+    action.update(i, prop, camera, beat)
+    rush.update(t, local, kick, color[i])
     dust.update(i, t, pulse + local * local * 2, renderer.domElement.height)
     renderer.render(world, camera)
   }
@@ -311,6 +334,12 @@ export function createWorld(canvas, state, onTap) {
   canvas.addEventListener('webglcontextlost', lose)
   canvas.addEventListener('webglcontextrestored', restore)
   window.addEventListener('resize', resize)
+  // Start preparing the ocean and stroke shaders while the prologue is
+  // on screen. The first impact is otherwise also their first compile.
+  if (!state.reduced && state.index === 0) {
+    renderer.compileAsync(groups[1], camera, world)
+    renderer.compileAsync(action.obj, camera, world)
+  }
   renderer.setAnimationLoop(draw)
   return {
     dispose() {

@@ -14,6 +14,14 @@ try {
   await page.evaluate(() => {
     const el = document.querySelector('.film')
     window.sequence = [el.dataset.scene]
+    window.beats = []
+    const stage = el.querySelector('main')
+    let active = false
+    new MutationObserver(() => {
+      const pulse = Number(stage.style.getPropertyValue('--burst')) > 0
+      if (pulse && !active) window.beats.push(el.dataset.scene)
+      active = pulse
+    }).observe(stage, { attributeFilter: ['style'] })
     new MutationObserver(() => sequence.push(el.dataset.scene)).observe(el, {
       attributeFilter: ['data-scene'],
     })
@@ -31,6 +39,9 @@ try {
   const chapters = await page.evaluate(() => window.sequence)
   console.log(chapters, (Date.now() - startTime) / 1000 + 's')
   assert.deepEqual(chapters, ['prologue', 'one-piece', 'gear-5', 'naruto', 'bleach', 'finale'])
+  const beats = await page.evaluate(() => window.beats)
+  assert.deepEqual(beats, chapters.slice(1))
+  console.log('One action per shot', beats)
   assert.deepEqual(errors, [])
   console.log('Full play-through finished without errors.')
 } finally {

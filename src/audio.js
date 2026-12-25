@@ -101,6 +101,36 @@ export class Soundtrack {
     this.sweep(180, 3200, 0.78, 0.6, true, 0.55)
     this.sweep(2200, 120, 1.03, 0.32, true, 0.36, 0.15)
   }
+  // The film's wind-up and contact sounds are independent of the chapter
+  // stingers. Replaying an action doesn't restart the music or ambience.
+  gather(index) {
+    if (!this.enabled) return
+    const end = [0, 1700, 2400, 3100, 4700, 1900][index]
+    this.sweep(145, end, 0.61, 0.36, true, 0.82)
+    this.sweep(54, 108, 0.56, 0.13, false, 0.73)
+  }
+  strike(index) {
+    if (!this.enabled) return
+    this.sweep(index === 5 ? 175 : 123, 32, 1.18, 0.47, false, 0.024)
+    if (index === 1) {
+      this.sweep(340, 95, 1.41, 0.62, true, 0.07)
+      this.sweep(4800, 360, 1.62, 0.34, true, 0.16, 0.04)
+    } else if (index === 2) {
+      for (const delay of [0, 0.31, 0.65]) {
+        this.sweep(155, 49, 0.45, 0.41, false, 0.03, delay)
+        this.sweep(1600, 110, 0.22, 0.55, true, 0.04, delay)
+      }
+    } else if (index === 3) {
+      this.sweep(2300, 140, 0.7, 0.57, true)
+      this.sweep(180, 1650, 0.92, 0.45, true, 0.33, 0.17)
+    } else if (index === 4) {
+      this.sample('blade', 0.72)
+      this.sweep(4400, 72, 0.66, 0.61, true, 0.08)
+    } else {
+      this.sweep(480, 85, 1.68, 0.65, true, 0.05)
+      this.sweep(2500, 8000, 1.7, 0.2, true, 0.12)
+    }
+  }
   reveal(index, blade = false) {
     this.index = index
     if (!this.enabled) return

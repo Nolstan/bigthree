@@ -24,7 +24,8 @@ Use Node 20.19 or newer in the 20.x line, or 22.12 and above. The workspace has 
 - `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, audio, reduced motion, WebGL fallback and resizing.
 - `TEST_BUILD=1 npm test` repeats those checks on the static build in `dist/`.
 - `node tests/touch.mjs` checks touchscreen card selection, vertical dragging in the throw area and direct access to the Gear 5 portrait.
-- `node tests/play.mjs` runs a full play-through and checks the six scenes appear in order.
+- `node tests/play.mjs` runs a full play-through and checks the six scenes appear in order with one action per story chapter and one in the finale.
+- `node tests/accents.mjs` steps the browser clock to capture the four interactive effects and the finale on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
 - `npm run screens` captures desktop and mobile views of the journey and film in `test-output/`. Use `node tests/covers.mjs` to check the cover alone at seven sizes.
 - `node tests/posters.mjs` rebuilds the four fallback WebPs from transparent WebGL frames. Run it after changing the models or the camera.
 
@@ -47,6 +48,16 @@ Browse the posters with the three series links, the character menu, the numbered
 Sound starts off on each page load. Enable it with the sound button, then hover or tap to adjust volume. The same audio session follows you into the film and back. **Characters** in the film header returns to the page that launched it.
 
 In the film, move the pointer to change the view slightly. Drag a 3D object horizontally to rotate the view and release to settle it. Activate a prop or its labeled control for a special effect. Vertical swipes and the mouse wheel take over from automatic playback.
+
+Automatic playback stages each chapter’s action once when the camera reaches the object. Use the four labeled controls to replay them individually during playback or manual exploration. Reduced motion keeps the object still and provides feedback through the control. Sound remains optional. The film runs about 40 seconds in normal playback. If the browser stalls for more than 720 ms, the film advances only 240 ms for that frame to keep the next action visible. The background score continues and the impact cues follow the picture.
+
+| Chapter | Action | What to watch for |
+| --- | --- | --- |
+| One Piece | Ride the storm | A crest lifts around the brim as spray arcs over the waves. |
+| Gear 5 | Drums of liberation | The hat springs back on three hits. Lightning and pressure rings spread through the clouds. |
+| Naruto | Release chakra | The kunai winds back and turns through three spirals of fire. |
+| Bleach | Bankai | A dark crescent edged in red and blue follows the blade through its cut. |
+| Finale | Enter the last shot | Three trails converge and scatter into colored sparks. |
 
 Use the arrow keys or Page Up and Page Down to change scenes, Space outside a control to toggle playback, and Home and End for the first and last scenes. The menu previews all six shots. Escape closes it. The address fragment follows the current scene. Fullscreen is shown when the browser supports it.
 
@@ -87,6 +98,8 @@ GSAP ScrollTrigger reads one native scroll position. A separate, interruptible G
 
 The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the lathed straw hat, painted weave, sailboat and weapons. `src/effects.js` contains the GLSL particles, water and energy streams and instanced leaves and debris.
 
+`src/timing.js` defines a 2.46-second action with contact at 620 ms. A GSAP label in `src/director.js` aligns the camera response, light pulse and Web Audio impact. `src/cinematics.js` draws the changing curves into one reusable indexed mesh. The blade trail follows the weapon’s rotation, including while the camera moves. A separate instanced mesh handles spray and sparks. Neither mesh draws while the action is idle. The cut streaks use the camera projection so they follow the new vanishing point when the screen rotates.
+
 Texture memory and work per frame are bounded with adjacent-scene preloading, batched geometry, capped resolution, adaptive drawing-buffer size and one visible group at a time. The browser paints text and environment plates at native resolution. Reduced motion keeps the camera and props still and skips moving title transitions. Loss of WebGL switches the models to matching static artwork.
 
 ## Art, audio and dependencies
@@ -98,6 +111,8 @@ The Sound plugin generated an original 45.7-second instrumental, a 14-second oce
 The tested dependency versions are locked in `package-lock.json`. React and React DOM 19.3.1, Three.js 0.188.0, GSAP 3.15.1, Fontsource Barlow Condensed and Anton 5.3.1 are runtime dependencies. Vite 7.3.8 and Playwright Core 1.66.1 are development tools. Figtree body type comes from the local Taste playbill study. Font notices and library licenses are under `public/licenses/`. GSAP includes its own [standard license notice](https://gsap.com/standard-license/) in the package.
 
 ## Research and tools
+
+The film effects draw inspiration from [Tova Wesström’s real-time slash study](https://www.tovawesstrom.com/worksamples) for layered light and dark trails, [Eric Soares’s stylized water breakdown](https://80.lv/articles/stylized-water-production-tips) for the relationship between spray and the surface, and [Bruno Simon’s camera movement study](https://tympanus.net/codrops/2022/01/05/crafting-scroll-based-animations-in-three-js/) for camera inertia. The motion, meshes, GLSL and Web Audio cues are built in the project.
 
 The Awwwards and Inspo MCP servers informed the framing and title hierarchy. The [Codrops camera-path walkthrough](https://tympanus.net/codrops/2026/07/07/building-a-scroll-driven-3d-gallery-using-a-blender-camera-path-with-three-js-and-gsap/) informed the spline and damping choices. The [Trionn breakdown](https://tympanus.net/codrops/2026/07/15/the-architecture-behind-trionn-coordinating-gsap-three-js-lenis-and-web-audio/) informed the shared animation and sound cues. I also compared [a React Three Fiber camera fly-through](https://tympanus.net/codrops/2023/02/14/animate-a-camera-fly-through-on-scroll-using-theatre-js-and-react-three-fiber/) and [scroll-driven shader and camera examples](https://tympanus.net/codrops/2025/11/19/how-to-build-cinematic-3d-scroll-experiences-with-gsap/). The plain Three.js renderer keeps the UI lifecycle separate from frame updates. The available video tools covered analysis. All motion is rendered in code.
 

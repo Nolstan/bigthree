@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { chapter, last, scenes, inFilm } from './scenes'
+import { CONTACT, DURATION } from './timing'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: false })
@@ -14,6 +15,7 @@ export function direct(root, sound, setChapter, setPlaying) {
     x: 0,
     y: 0,
     burst: 0,
+    beat: -1,
     reduced: false,
     paused: false,
   }
@@ -30,7 +32,7 @@ export function direct(root, sound, setChapter, setPlaying) {
     ready = false,
     charging = false
   let requested = null,
-    shot = 0,
+    acted = false,
     impact,
     wipe,
     settle
@@ -50,7 +52,17 @@ export function direct(root, sound, setChapter, setPlaying) {
     state.reduced = preference.matches
     if (state.reduced) {
       state.x = state.y = 0
+      clearBeat()
+      wipe?.kill()
+      curtain.style.opacity = 0
     }
+  }
+  function clearBeat() {
+    impact?.kill()
+    impact = null
+    state.burst = 0
+    state.beat = -1
+    container.style.setProperty('--burst', 0)
   }
   setMotion()
   preference.addEventListener('change', setMotion)
@@ -76,9 +88,8 @@ export function direct(root, sound, setChapter, setPlaying) {
     warm(next - 1)
     if (next !== prev || !ready) {
       if (next !== prev && ready) {
-        impact?.kill()
-        state.burst = 0
-        container.style.setProperty('--burst', 0)
+        clearBeat()
+        acted = false
         if (!state.reduced) {
           wipe?.kill()
           wipe = gsap
@@ -99,9 +110,10 @@ export function direct(root, sound, setChapter, setPlaying) {
       backgrounds.forEach((el, i) => {
         el.style.visibility = i === next ? 'visible' : 'hidden'
       })
-      shot = next
       ready = true
     }
+    if (!playing && !acted && !state.reduced && next === last && dir > 0 && d >= -0.28)
+      burst()
     const nearCut = Math.abs(d) > 0.325
     if (!charging && nearCut && dir * d > 0) sound.transition()
     charging = nearCut
@@ -121,6 +133,7 @@ export function direct(root, sound, setChapter, setPlaying) {
     travel = null
     requested = null
     if (playing) {
+      if (impact && !state.paused && !document.hidden) impact.play()
       playing = false
       setPlaying(false)
     }
@@ -168,7 +181,10 @@ export function direct(root, sound, setChapter, setPlaying) {
   const play = () => {
     if (playing) {
       stop()
-      if (Math.abs(state.index - state.progress) > 0.28) go(state.index)
+      // Keep the exact scroll frame. Starting a new travel tween here
+      // lets the page keep moving even though the control reads Play.
+      ScrollTrigger.update()
+      clearTimeout(settle)
       return
     }
     stop()
@@ -181,39 +197,65 @@ export function direct(root, sound, setChapter, setPlaying) {
     const value = { p: state.progress }
     const start = Math.floor(value.p)
     const lengths = [4.4, 10, 9.4, 9, 9.4]
-    // Seek the timeline from elapsed time. Dropped frames on software
-    // renderers must not slow the film down relative to the soundtrack.
+    // Use wall time across normal dropped frames. Treat a long browser
+    // stall as a hold so a cold GPU can't swallow an entire action.
     travel = gsap.timeline({ paused: true })
+    const cues = new Map()
     for (let i = start; i < last; i++) {
       const from = Math.max(i, value.p)
       const duration = (i === 0 && from === 0 ? 2.65 : lengths[i]) * (i + 1 - from)
+      // A short lead lets the closing trails cross before the final hold.
+      const lead = i + 1 === last ? 3.2 : i === 0 ? -0.48 : 0.65
+      cues.set(i + 1, travel.duration() + duration - Math.min(lead, duration * 0.4))
       travel.to(value, {
         p: i + 1,
         duration,
         ease: i === 0 ? 'power2.inOut' : 'sine.inOut',
       })
     }
-    const startTime = performance.now()
+    if (start > 0 && value.p - start < 0.18) cues.set(start, 0.32)
+    let automatic = null
+    let previous = performance.now()
+    let elapsed = 0
     const duration = travel.duration()
     function tick() {
       if (!playing) return
-      const elapsed = (performance.now() - startTime) / 1000
+      const now = performance.now()
+      const gap = (now - previous) / 1000
+      elapsed += gap > 0.72 ? 0.24 : gap
+      previous = now
       travel.time(Math.min(duration, elapsed))
       setScroll(elapsed >= duration ? last : value.p)
       ScrollTrigger.update()
+      // Seek from the film clock instead of depending on a particular
+      // scroll sample or on GSAP's frame-rate-dependent lag smoothing.
+      const cue = cues.get(state.index)
+      if (!state.reduced && cue !== undefined && elapsed >= cue && !acted) {
+        burst()
+        automatic = impact?.pause()
+      }
+      if (automatic && automatic === impact) automatic.time(Math.min(elapsed - cue, DURATION), false)
       if (elapsed >= duration) stop()
       else playbackFrame = requestAnimationFrame(tick)
     }
     tick()
   }
-  const burst = () => {
-    if (impact?.isActive() && impact.time() < 0.55) return
-    impact?.kill()
+  function burst() {
+    const shot = state.index
+    if (state.paused || !shot || (impact && impact.time() < 0.99)) return
+    acted = true
+    clearBeat()
+    if (!state.reduced) sound.gather(shot)
     impact = gsap
-      .timeline({ onUpdate: () => container.style.setProperty('--burst', state.burst) })
-      .to(state, { burst: 1, duration: 0.28, ease: 'power3.in' })
-      .call(() => sound.reveal(shot))
-      .to(state, { burst: 0, duration: 1.7, ease: 'power3.out' })
+      .timeline({
+        onUpdate: () => container.style.setProperty('--burst', state.burst),
+        onComplete: clearBeat,
+      })
+      .addLabel('contact', CONTACT)
+      .fromTo(state, { beat: 0 }, { beat: DURATION, duration: DURATION, ease: 'none' }, 0)
+      .to(state, { burst: 0.52, duration: 0.13, ease: 'power2.in' }, 'contact-=0.13')
+      .call(() => sound.strike(shot), [], 'contact')
+      .to(state, { burst: 0, duration: 1.25, ease: 'power3.out' }, 'contact')
   }
 
   const key = (e) => {
@@ -251,6 +293,7 @@ export function direct(root, sound, setChapter, setPlaying) {
   }
   const onHide = () => {
     if (document.hidden) stop()
+    impact?.paused(document.hidden || state.paused)
     sound.hide(document.hidden)
   }
   const cancel = (e) => {
@@ -315,6 +358,7 @@ export function direct(root, sound, setChapter, setPlaying) {
     burst,
     pause(value) {
       state.paused = value
+      impact?.paused(value || document.hidden)
       if (value) stop()
     },
     dispose() {
