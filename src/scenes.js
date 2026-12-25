@@ -5,7 +5,7 @@ export const scenes = [
     art: 'opening',
     focus: '74%',
     color: '#ff4226',
-    alt: 'A wanderer in a red scarf looks out over a black ocean at sunset.',
+    alt: 'Luffy tips his straw hat at sunset. Behind him, Naruto forms a hand seal and Ichigo rests Zangetsu on his shoulder.',
   },
   {
     id: 'one-piece',

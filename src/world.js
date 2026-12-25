@@ -1,6 +1,9 @@
 import * as T from 'three'
-import { strawHat, kunai, blade, fleet } from './models'
-import { clouds, flecks, fragments, stream, water } from './effects'
+import { strawHat, whiteStraw, kunai, blade } from './models'
+import { flecks, fragments, stream } from './effects'
+import { ocean } from './ocean'
+import { haki } from './haki'
+import { swordCut } from './sword'
 import { accents, passage } from './cinematics'
 import { reunion } from './scenes'
 import { sampleBeat } from './timing'
@@ -58,13 +61,16 @@ const color = ['#ff7538', '#ffad68', '#ffe7ff', '#ffd48c', '#77b9ff', '#ffd5ac']
 
 export function createWorld(canvas, state, onTap) {
   const lightweight = matchMedia('(max-width: 760px)').matches || navigator.hardwareConcurrency <= 4
-  const options = { alpha: true, antialias: !lightweight, powerPreference: 'low-power' }
+  const options = { alpha: true, antialias: true, powerPreference: 'low-power' }
   const context = canvas.getContext('webgl2', options)
   if (!context) {
     canvas.closest('.film').classList.add('no-webgl')
     return
   }
   const renderer = new T.WebGLRenderer({ canvas, context, ...options })
+  const debug = context.getExtension('WEBGL_debug_renderer_info')
+  const software =
+    debug && /swiftshader|llvmpipe|software/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL))
   const world = new T.Scene()
   const camera = new T.PerspectiveCamera(41, 1, 0.06, 90)
   const key = new T.DirectionalLight(0xfff2e0, 1.72)
@@ -79,23 +85,12 @@ export function createWorld(canvas, state, onTap) {
   const groups = Array.from({ length: 6 }, () => new T.Group())
   groups.forEach((g) => world.add(g))
   const hat = strawHat(),
-    whiteHat = hat.clone()
+    whiteHat = whiteStraw(hat)
   const knife = kunai(),
-    sword = blade(),
-    ship = fleet()
+    sword = blade()
   const props = [null, hat, whiteHat, knife, sword, null]
   props.forEach((model, i) => {
     if (model) groups[i].add(model)
-  })
-  groups[1].add(ship)
-  ship.scale.setScalar(0.44)
-  whiteHat.traverse((m) => {
-    if (m.material?.map) {
-      m.material = m.material.clone()
-      m.material.emissive.set(0x51496f)
-      m.material.color.set(0xbdb3df)
-      m.material.map = null
-    }
   })
   const finale = [hat, knife, sword].map((m) => m.clone())
   finale.forEach((m) => groups[5].add(m))
@@ -106,25 +101,17 @@ export function createWorld(canvas, state, onTap) {
     parent.add(fx.obj)
     return fx.obj
   }
-  add(1, water())
-  add(2, clouds()).rotation.z = 0.64
+  const sea = ocean(lightweight || software)
+  groups[1].add(sea.obj)
   add(3, fragments(true))
   add(4, fragments())
   add(3, stream(6, 0, 0xd62a18), knife)
   for (let k = 0; k < 3; k++) {
-    const mist = add(2, stream(2, k * 2, 0xffffff))
+    const mist = add(2, stream(2, k * 2, 0xffffff, sea.detail))
     mist.rotation.z = 0.3 + k * 0.35
-    const bolt = add(2, stream(5, 2.1 * k, 0x9a61ff))
-    bolt.rotation.z = (k * pi * 2) / 3
-    bolt.position.z = -0.65
     const chakra = add(3, stream(3, 2 * k, 0xff5a00))
     chakra.rotation.z = 0.32 + k * 0.32
-    const cut = add(4, stream(4, 3.2 * k, k === 0 ? 0x247fff : 0xff0728), sword)
-    cut.rotation.y = (pi * k) / 3
   }
-  const arc = add(1, stream(1, 1.2, 0x7cc5ff))
-  arc.rotation.z = -0.33
-  arc.scale.setScalar(1.34)
 
   let height = 0,
     width = 0,
@@ -133,9 +120,10 @@ export function createWorld(canvas, state, onTap) {
     lastFrame = 0,
     lastShot = -1,
     arrived = 0
-  const debug = context.getExtension('WEBGL_debug_renderer_info')
-  const software =
-    debug && /swiftshader|llvmpipe|software/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+  const lightning = haki()
+  const cut = swordCut()
+  groups[4].add(cut.obj)
+  world.add(lightning.obj)
   const action = accents(lightweight || software)
   const rush = passage()
   world.add(action.obj, rush.obj)
@@ -201,8 +189,8 @@ export function createWorld(canvas, state, onTap) {
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
-        lightweight ? 1.25 : 1.6,
-        Math.sqrt((software ? 480000 : 2100000) / (width * height)),
+        lightweight ? 1.6 : 1.75,
+        Math.sqrt((software ? 940000 : 2400000) / (width * height)),
       ) * quality,
     )
     renderer.setSize(width, height, false)
@@ -222,8 +210,8 @@ export function createWorld(canvas, state, onTap) {
     if (!still && elapsed < 1 / (software ? 32 : lightweight ? 40 : 65) && i === lastShot) return
     if (!still && elapsed > 0.05 && elapsed < 0.5 && !dirty) slow++
     else slow = Math.max(0, slow - 1)
-    if (slow > 17 && quality > 0.72) {
-      quality *= 0.78
+    if (slow > 17 && quality > 0.85) {
+      quality = 0.84
       slow = 0
       resize()
     }
@@ -273,7 +261,7 @@ export function createWorld(canvas, state, onTap) {
     camera.setViewOffset(width, height, width * (0.5 - anchorX), height * (0.5 - anchorY), width, height)
     key.position.set(-2 + Math.cos(t * 0.55) * 1.6, 4, 3)
     rim.position.x = 3 * Math.sin(t * 0.65)
-    charge.intensity = 14 * pulse + 3 * swing
+    charge.intensity = (i < 3 ? 7 : 14) * pulse + 3 * swing
     const prop = props[i]
     if (prop) {
       prop.position.y = still ? 0 : Math.sin(t * 1.18) * 0.095
@@ -283,13 +271,9 @@ export function createWorld(canvas, state, onTap) {
           t * 0.17,
           -0.28 + Math.sin(t * 0.69) * 0.11 + local * 0.5,
         )
-        ship.position.set(3.45, -2.68 + Math.cos(t * 2.2) * 0.16, -1.1)
-        ship.rotation.set(0, 0.43, Math.cos(t * 2.2) * 0.12)
         if (i === 1) {
-          prop.position.y += 0.32 * swing - 0.28 * coil
-          prop.rotation.z += 0.79 * swing - 0.26 * coil
-          ship.position.y += 0.49 * kick
-          ship.rotation.z += 0.37 * swing
+          prop.position.y += -0.19 + 0.3 * swing - 0.45 * coil - 0.32 * kick
+          prop.rotation.z += 0.72 * swing - 0.26 * coil
         } else {
           const spring = Math.sin((t - arrived) * 12) * attack - beat.beat + 0.32 * coil
           prop.scale.set(1 + spring * 0.36, 1 - spring * 0.41, 1)
@@ -303,7 +287,7 @@ export function createWorld(canvas, state, onTap) {
           -0.71 + Math.sin(t * 0.75) * 0.16 + 0.48 * coil - 2.6 * swing,
         )
       } else {
-        prop.rotation.set(0.04, 0.21 + Math.sin(t * 0.72) * 0.31, 0.51 + coil * 0.82 - swing * 2.12 + local * 0.4)
+        cut.update(prop, beat.age, t, local, prop.position.y)
       }
     } else if (i === 5) {
       const fly = clamp(-local * 2.44, 0, 1)
@@ -316,8 +300,10 @@ export function createWorld(canvas, state, onTap) {
       })
     }
     for (const layer of layers[i]) layer.update(t, pulse)
+    if (i === 1) sea.update(t, beat.age, canvas.height)
+    lightning.update(i, prop, camera, beat.age, t)
     action.update(i, prop, camera, beat)
-    rush.update(t, local, kick, color[i])
+    rush.update(t, local, i === 3 || i === 5 ? kick : 0, color[i])
     dust.update(i, t, pulse + local * local * 2, renderer.domElement.height)
     renderer.render(world, camera)
   }
@@ -339,6 +325,7 @@ export function createWorld(canvas, state, onTap) {
   if (!state.reduced && state.index === 0) {
     renderer.compileAsync(groups[1], camera, world)
     renderer.compileAsync(action.obj, camera, world)
+    renderer.compileAsync(lightning.obj, camera, world)
   }
   renderer.setAnimationLoop(draw)
   return {
@@ -352,10 +339,14 @@ export function createWorld(canvas, state, onTap) {
       world.traverse((node) => {
         if (!node.material) return
         resources.add(node.geometry)
-        resources.add(node.material)
-        if (node.material.map) resources.add(node.material.map)
+        const materials = Array.isArray(node.material) ? node.material : [node.material]
+        for (const material of materials) {
+          resources.add(material)
+          if (material.map) resources.add(material.map)
+        }
         if (node.isInstancedMesh) resources.add(node)
       })
+      sea.dispose()
       resources.forEach((r) => r.dispose())
       renderer.dispose()
     },

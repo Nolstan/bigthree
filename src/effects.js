@@ -120,8 +120,8 @@ export function fragments(leaf = false) {
 }
 
 // A swept, tapered ribbon with an emissive core. The vertex shader creates
-// broken arcs of lightning, flame, whipping cloth or rolling cloud banks.
-export function stream(mode, phase, color) {
+// flame, whipping cloth or rolling cloud banks.
+export function stream(mode, phase, color, detail = null) {
   const mist = mode === 2
   const geo = new T.PlaneGeometry(1, 1, 168, 6)
   const uniforms = {
@@ -130,18 +130,19 @@ export function stream(mode, phase, color) {
     tint: { value: new T.Color(color) },
     power: { value: 0 },
     kind: { value: mode },
+    detail: { value: detail },
   }
   const mat = new T.ShaderMaterial({
     uniforms,
     side: T.DoubleSide,
     transparent: true,
+    forceSinglePass: true,
     blending: mist || mode === 6 ? T.NormalBlending : T.AdditiveBlending,
     depthWrite: false,
     vertexShader: `
       uniform float time,phase,power,kind;
       varying vec2 vUv;
       varying float shine;
-      float noise(float n){return fract(sin(n*28.9)*4456.15);}
       void main(){
         vUv=uv;
         float u=uv.x;
@@ -153,20 +154,12 @@ export function stream(mode, phase, color) {
         float h=0.28*sin(a*2.+phase)+cos(a)*.63;
         float width=.055+.11*f*f;
         if(kind==2.){
-          width=.42+.27*cos(11.*a)+.146*sin(37.*a);
+          width=.77+.18*cos(11.*a)+.12*sin(31.*a);
           h+=.15*sin(a*6.+time);
           radius+=.47;
         }
         vec3 p=vec3(cos(a)*radius,h+side*w*width,sin(a)*radius);
         if(kind==3.) p.y+=sin(a)*.95;
-        if(kind==4.){
-          p=vec3(sin(a*1.7)*.41+cos(a)*.64+side*w*.09,(u-.5)*5.7,cos(a)*.53);
-        }
-        if(kind==5.){
-          float k=floor(time*7.)+phase;
-          float z=(noise(floor(u*27.)+k)-.5)*.4+(noise(floor(u*11.)+k)-.5)*.43;
-          p=vec3((u-.25)*6.,sin(u*6.+k)*.5+z+side*.078*w+u*3.,sin(u)*1.5);
-        }
         if(kind==6.){
           p=vec3(u*2.34,1.32-u*.47+sin(10.*u-time*4.)*(u*.23)+side*.14,cos(8.*u-time*3.)*u*.25+.09);
         }
@@ -176,6 +169,7 @@ export function stream(mode, phase, color) {
     fragmentShader: `
       varying vec2 vUv;
       varying float shine;
+      uniform sampler2D detail;
       uniform vec3 tint;
       uniform float kind,time,power,phase;
       void main(){
@@ -183,15 +177,18 @@ export function stream(mode, phase, color) {
         float a=smoothstep(.0,.18,vUv.x)*(1.-smoothstep(.85,1.,vUv.x));
         vec3 color=tint*(.64+.55*shine);
         if(kind==2.){
-          a*=smoothstep(.0,.48,f)*.94;
-          color=mix(vec3(.53,.58,.93),vec3(1.),smoothstep(.0,.59,vUv.y));
+          vec2 st=vUv*vec2(3.58,.38)-vec2(time*.29,phase);
+          vec3 smoke=texture2D(detail,st).rgb-.5;
+          float fine=texture2D(detail,st*2.47+smoke.b*.25).b-.5;
+          float wisp=f+.72*smoke.b+.25*fine;
+          a*=smoothstep(.0,.82,f)*smoothstep(.16,.94,wisp)*.86;
+          color=mix(vec3(.53,.58,.93),vec3(1.),smoothstep(.0,.74,wisp+.28*vUv.y));
         }else if(kind==6.){
           a=1.;
           color=tint*(.53+shine*.6+f*.22);
         }else{
           a*=f*f;
           color+=vec3(.84)*smoothstep(.82,1.,f);
-          if(kind==5.) a*=clamp(sin(time*7.+phase*1.92)*2.-.87+power*3.,.03,1.);
         }
         gl_FragColor=vec4(color,a);
         #include <colorspace_fragment>
@@ -204,96 +201,6 @@ export function stream(mode, phase, color) {
     update(t, flare) {
       uniforms.time.value = t
       uniforms.power.value = flare
-    },
-  }
-}
-
-export function water() {
-  const geo = new T.PlaneGeometry(38, 27, 100, 94)
-  geo.rotateX(-Math.PI / 2)
-  const uniforms = { time: { value: 0 }, burst: { value: 0 } }
-  const mat = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms,
-    vertexShader: `
-      uniform float time,burst;
-      varying vec3 wave;
-      void main(){
-        vec3 p=position;
-        p.y=sin(p.z*1.82+time*2.+p.x*.44)*.23+cos(p.z*.8-p.x*.82+time)*.25
-          +.082*sin(p.z*5.-time*2.+p.x*3.)+.05*sin(p.z*11.+p.x*3.+time*6.);
-        p.y*=1.+burst;
-        wave=p;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 wave;
-      void main(){
-        float c=wave.y;
-        vec3 water=mix(vec3(.002,.019,.069),vec3(.004,.41,.55),smoothstep(-.3,.5,c));
-        vec3 color=mix(water,vec3(.74,.96,1.),smoothstep(.36,.48,c));
-        float a=1.-smoothstep(2.,10.,length(wave.xz));
-        gl_FragColor=vec4(color,a*.55);
-        #include <colorspace_fragment>
-      }`,
-  })
-  const obj = new T.Mesh(geo, mat)
-  obj.position.y = -2.48
-  return {
-    obj,
-    update(t, flare) {
-      uniforms.time.value = t
-      uniforms.burst.value = flare
-    },
-  }
-}
-
-// Two curled banks of illuminated cloud. Their lobes share geometry and
-// shading so the whole structure costs one draw call.
-export function clouds() {
-  const mat = new T.ShaderMaterial({
-    vertexShader: `
-      varying vec3 n;
-      void main(){
-        n=normalMatrix*mat3(instanceMatrix)*normal;
-        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 n;
-      void main(){
-        vec3 N=normalize(n);
-        float f=dot(N,vec3(.29,.81,.43));
-        float a=smoothstep(-.6,.51,f);
-        vec3 color=mix(vec3(.38,.36,.69),vec3(1.,.97,.99),a);
-        color+=vec3(.69,.77,1.)*pow(1.-abs(N.z),2.31);
-        gl_FragColor=vec4(color,1.);
-        #include <colorspace_fragment>
-      }`,
-  })
-  const count = 70
-  const obj = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), mat, count)
-  obj.frustumCulled = false
-  const puff = new T.Object3D()
-  return {
-    obj,
-    update(t, impact) {
-      for (let i = 0; i < count; i++) {
-        const u = (i % (count / 2)) / (count / 2)
-        const a = t * 0.43 + u * 1.82 + (i >= count / 2 ? Math.PI : 0)
-        const phase = t * 1.02 + u * 10
-        const r = 2.55 + Math.sin(phase) * 0.14 + impact * 0.79
-        puff.position.set(
-          Math.cos(a) * r,
-          Math.sin(a) * 0.8 + Math.sin(phase) * 0.19 + Math.sin(u * 26) * 0.052,
-          Math.sin(a) * r,
-        )
-        const lobe = (0.19 + 0.13 * Math.cos(i * 1.14) ** 2) * Math.sin(Math.PI * u) ** 0.66
-        puff.scale.setScalar(lobe * (1 + impact * 0.5))
-        puff.updateMatrix()
-        obj.setMatrixAt(i, puff.matrix)
-      }
-      obj.instanceMatrix.needsUpdate = true
     },
   }
 }

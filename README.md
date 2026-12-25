@@ -21,10 +21,11 @@ Use Node 20.19 or newer in the 20.x line, or 22.12 and above. The workspace has 
 - `npm run dev` starts Vite.
 - `npm run build` produces the static site in `dist/`. Serve that directory at the root of an HTTP origin.
 - `npm run preview` serves the built version locally.
-- `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, silent navigation, reduced motion, WebGL fallback and resizing.
+- `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, silent navigation, the prologue’s depth and hat tip in both scroll directions, reduced motion, WebGL fallback and resizing.
 - `TEST_BUILD=1 npm test` repeats those checks on the static build in `dist/`.
 - `node tests/touch.mjs` checks touchscreen card selection, vertical dragging in the throw area and direct access to the Gear 5 portrait.
 - `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the Gear Second hold, pupil alignment across the cut, dialogue timing, reverse navigation, silence and reduced motion.
+- `node tests/geometry.mjs` checks the weapon meshes, moving blade tip, rock contacts, Haki discharges and spray in both scroll directions.
 - `node tests/accents.mjs` scrubs the four object effects and the reunion on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
 - `npm run screens` captures desktop and mobile views of the journey and film in `test-output/`. Use `node tests/covers.mjs` to check the cover alone at seven sizes.
 - `node tests/posters.mjs` rebuilds the four fallback WebPs from transparent WebGL frames. Run it after changing the models or the camera.
@@ -51,10 +52,10 @@ Move the pointer to look around the original 3D environments. Drag the objects h
 
 | Chapter | Action | What to watch for |
 | --- | --- | --- |
-| One Piece | Ride the storm | A crest lifts around the brim as spray arcs over the waves. |
-| Gear 5 | Drums of liberation | The hat springs back on three hits. Lightning and pressure rings spread through the clouds. |
+| One Piece | Ride the storm | A wave breaks around the dipping brim. Spray and red-black Haki flare as the hat rises. |
+| Gear 5 | Drums of liberation | Three pulses of Conqueror’s Haki fork through the white vapor around the hat. |
 | Naruto | Release chakra | The kunai winds back and turns through three spirals of fire. |
-| Bleach | Bankai | A dark crescent edged in red and blue follows the blade through its cut. |
+| Bleach | Bankai | The polished edge splits floating stone. A narrow red and silver arc traces the tip. |
 | Three worlds | Approach the reunion | Three trails converge and scatter into colored sparks. |
 
 The closing sequence adapts three supplied images. Naruto’s scene follows the five hand signs and palm strike in the diagram. Luffy holds his Gear Second stance with one fist planted on the ground. Ichigo faces the viewer between two blades in red light. Scroll back to reverse the sequence. No anime footage is embedded.
@@ -79,8 +80,8 @@ The English lines follow the linked editions, with capitalization adjusted for r
 
 | Address | Hero or theme | Direction |
 | --- | --- | --- |
-| `#prologue` | The Big Three | Sunset title, ember field and tilt toward the sea |
-| `#one-piece` | Monkey D. Luffy | Low orbit to the hat brim, modeled ship and displaced waves |
+| `#prologue` | The Big Three | Ichigo’s sword catches the light, Naruto’s headband flutters and Luffy dips his straw hat against the sunset |
+| `#one-piece` | Monkey D. Luffy | Low orbit to the hat brim, breaking waves and a ship on the painted horizon |
 | `#gear-5` | Monkey D. Luffy | Opposite orbit, spring motion, lightning and white vapor |
 | `#naruto` | Naruto Uzumaki | Forest shrine, fox in the moon, falling leaves and rotating kunai |
 | `#bleach` | Ichigo Kurosaki | Tilt from the sword tip, steel reflections and levitating rubble |
@@ -98,15 +99,19 @@ React owns the controls and accessible titles. `src/Journey.jsx` maps native scr
 
 GSAP ScrollTrigger maps the native scroll position to a continuous camera coordinate in `src/director.js`. The first five intervals take one viewport height each. Each of the last four intervals takes 1.75 viewport heights. Only explicit navigation initiates a scroll tween, which the visitor can interrupt. The stage preserves its position through resizes.
 
+`src/Prologue.jsx` places three transparent illustrations above the sunset. Scroll from 0 to 0.5 to move through the scene, or move the pointer to look across the layers. The camera in `src/prologue.css` uses CSS 3D perspective. SVG clips let Luffy’s forearm and hat pivot together and Naruto’s headband ties move separately. The Three.js ember field passes in front. The illustrations and gestures work without WebGL, and reduced motion keeps the complete opening pose. The cut lines and reflections use the drawings’ 1122 × 1402 coordinate system. See [the artwork prompts](ART_PROMPTS.md) when replacing these images.
+
 `src/ending.js` draws five hand signs between 5.53 and 6.09. The palm lands at 6.09 and smoke clears to show Luffy. His pose and the steam hold between 7.00 and 7.30. The close-up takes over at 7.30.
 
 `src/eyeCut.js` uses the pupil positions in the three close-up illustrations to match the eyes on desktop and phone. The camera pushes in, the color drains away and a red line crosses the shared eyeline. A mask reveals Ichigo’s eyes first. The camera pulls back from 8.13 to 8.69. The ending works without WebGL. Old `#impact` links open the new Spiritual Pressure chapter.
 
 Start at `#pressure` and scroll down to read the last line. `src/Bankai.jsx` draws the speech balloon and lettering as SVG. In `src/timing.js`, `bankaiBeat` coordinates the two lip movements, the three dots of the pause and the heavier second syllable. The first letters appear at 8.625, “Kai.” starts at 8.836 and the replay control appears at 8.92. Reduced motion and the direct `#finale` link show the completed line.
 
-The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the lathed straw hat, painted weave, sailboat and weapons. `src/effects.js` contains the GLSL particles, water and energy streams and instanced leaves and debris.
+The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the woven hats and the weapons. The kunai, broad sword and curved katanas have distinct cross sections, polished bevels and cloth grips. The deck shares these models with the film.
 
-`src/timing.js` defines the shared contact point for the camera, light and trails. `src/cinematics.js` draws the changing curves into one reusable indexed mesh. The blade trail follows the weapon’s rotation, including while the camera moves. A separate instanced mesh handles spray and sparks. Neither mesh draws while the action is idle. The cut streaks use the camera projection so they follow the new vanishing point when the screen rotates.
+`src/ocean.js` combines five directional Gerstner waves with a tiled ripple field. Wave slopes control reflected light and compression drives whitecaps. The splash and spray sample the same moving crest. `src/haki.js` draws branching black lightning with crimson edges. Each of the three Gear 5 discharges uses a repeatable seed and the drum timings from `src/timing.js`.
+
+`src/sword.js` evaluates the grip and tip at multiple positions along the scroll track to form a continuous cut. The split stones sample the cutting edge at their respective contact times. Scrolling backward closes each fracture. `src/cinematics.js` handles the chakra spirals, reunion, sparks and camera streaks. `src/effects.js` supplies airborne particles, vapor, leaves and rubble.
 
 Texture memory and work per frame are bounded with adjacent-scene preloading, batched geometry, capped resolution, adaptive drawing-buffer size and one visible group at a time. The browser paints text and environment plates at native resolution. Reduced motion keeps the camera and props still and skips moving title transitions. Loss of WebGL switches the models to matching static artwork.
 
@@ -114,7 +119,7 @@ Texture memory and work per frame are bounded with adjacent-scene preloading, ba
 
 The backgrounds, gold koi print, dry-brush ink mask, main brush lettering and four story titles were created with image generation. The brand mark, UI icons and controls are drawn in SVG. The cover and closing shot have alternate portrait compositions. No anime footage, external character models, existing soundtrack recordings or local screencasts are bundled.
 
-The [finale artwork prompts](ART_PROMPTS.md) document the reference adaptations. Gear Second and Bankai have separate portrait compositions. The site has no audio assets, playback engine or external media dependency.
+The [film artwork prompts](ART_PROMPTS.md) document the reference adaptations for the prologue and finale. Gear Second and Bankai have separate portrait compositions. The site has no audio assets, playback engine or external media dependency.
 
 The tested dependency versions are locked in `package-lock.json`. React and React DOM 19.3.1, Three.js 0.188.0, GSAP 3.15.1, Fontsource Barlow Condensed and Anton 5.3.1 are runtime dependencies. Vite 7.3.8 and Playwright Core 1.66.1 are development tools. Figtree body type comes from the local Taste playbill study. Font notices and library licenses are under `public/licenses/`. GSAP includes its own [standard license notice](https://gsap.com/standard-license/) in the package.
 

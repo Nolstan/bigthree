@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from './Icons'
 import { scenes, pad } from './scenes'
 
-export function ChapterMenu({ current, close, choose, entries = scenes }) {
+export function ChapterMenu({ current, close, choose, entries = scenes, firstPreview }) {
   const isCast = entries !== scenes
   const title = isCast ? 'Characters' : 'Chapters'
   const ref = useRef()
@@ -26,7 +26,9 @@ export function ChapterMenu({ current, close, choose, entries = scenes }) {
           backgroundPosition:
             (entries[preview].focus || '60%') + (isCast && preview === 1 ? ' 19%' : ' 50%'),
         }}
-      />
+      >
+        {preview === 0 && firstPreview}
+      </div>
       <div className="head">
         <img className="mark" alt="" src="/mark.svg" />
         <button className="iconBtn" aria-label="Close menu" onClick={close}>

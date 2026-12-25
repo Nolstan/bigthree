@@ -3,7 +3,7 @@ import { cards } from './collection'
 import { makeFoils } from './foils'
 import { makeThrow } from './throw'
 import { flecks } from './effects'
-import { strawHat, kunai, blade } from './models'
+import { strawHat, whiteStraw, kunai, blade, katana } from './models'
 
 const { damp, clamp, lerp } = T.MathUtils
 const smooth = (a, b, x) => T.MathUtils.smoothstep(x, a, b)
@@ -13,30 +13,16 @@ const around = (x) => ((x + count * 10 + 0.5 * count) % count) - 0.5 * count
 
 function relics() {
   const hat = strawHat()
-  const white = hat.clone()
-  white.traverse((m) => {
-    if (!m.material?.map) return
-    m.material = m.material.clone()
-    m.material.color.set('#fff6ff')
-    m.material.emissive.set('#7f7194')
-    m.material.map = null
-  })
+  const white = whiteStraw(hat)
   const sword = blade()
   const three = new T.Group()
   for (const k of [-1, 0, 1]) {
-    const b = sword.clone()
+    const b = katana(k + 1)
     b.rotation.z = k * 0.48
-    b.scale.x = 0.63
     b.position.set(k * 0.63, 0, k * 0.14)
     three.add(b)
   }
-  const frost = sword.clone()
-  frost.traverse((m) => {
-    if (!m.material) return
-    m.material = m.material.clone()
-    m.material.color.set('#c3efff')
-    if (m.material.emissive) m.material.emissive.set('#4475ac')
-  })
+  const frost = katana('frost')
   const knife = kunai()
   const spark = new T.Group()
   for (let i = 0; i < 6; i++) {

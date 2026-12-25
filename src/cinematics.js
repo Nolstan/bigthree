@@ -12,7 +12,7 @@ const noise = (n) => {
 // buffer and shader. The pen lays down two vertices at every path sample.
 function brushes(steps) {
   const geometry = new T.BufferGeometry()
-  const capacity = 9 * (steps + 1) * 2
+  const capacity = 6 * (steps + 1) * 2
   const attribute = (name, size) => {
     const a = new T.BufferAttribute(new Float32Array(capacity * size), size)
     a.setUsage(T.DynamicDrawUsage)
@@ -24,7 +24,7 @@ function brushes(steps) {
   const pigment = attribute('pigment', 3)
   const brush = attribute('brush', 3)
   const indices = []
-  for (let k = 0; k < 9; k++) {
+  for (let k = 0; k < 6; k++) {
     for (let j = 0; j < steps; j++) {
       const p = (k * (steps + 1) + j) * 2
       indices.push(p, p + 1, p + 2, p + 2, p + 1, p + 3)
@@ -106,52 +106,6 @@ function brushes(steps) {
   }
 }
 
-function crest(paint, age) {
-  const life = ease(-0.26, 0.16, age) * (1 - ease(0.74, 1.6, age))
-  const lift = ease(-0.2, 0.61, age)
-  // A curling wave with a foamy lip, first behind the brim, then in front.
-  for (let k = 0; k < 4; k++) {
-    paint(0x004482, k ? 0x97faff : 0x02c8ed, life * (k ? 0.84 : 0.96), (u, taper, pen) => {
-      const a = u * 7.5 - 2.4 + 2.3 * age - 0.14 * k
-      const r = 2.18 + 0.34 * sin(2 * a) + 0.14 * k + 0.53 * age
-      const h = -2.59 + lift * (0.95 + u * 2.35) + 0.91 * sin(a - 1.56)
-      const froth = 0.11 * sin(13 * a + 0.9 * k) + 0.036 * cos(21 * a)
-      const w = taper * (k ? 0.075 + 0.03 * sin(a * 8) : 0.7 + 0.21 * sin(5 * a) + froth)
-      pen(r * cos(a), h + froth * 0.48 + k * 0.17, r * sin(a), 0.43 * w * cos(a), w, 0.43 * w * sin(a))
-    })
-  }
-}
-
-function thunder(paint, age) {
-  for (let k = 0; k < 3; k++) {
-    const t = age - [0, 0.31, 0.65][k]
-    const life = ease(-0.1, 0.05, t) * (1 - ease(0.28, 1.04, t))
-    const r = 0.77 + 3.58 * (1 - Math.exp(-2.75 * Math.max(0, t)))
-    paint(0x6024cb, 0xffaff5, life * 0.93, (u, taper, pen) => {
-      const a = tau * u + age + 2 * k
-      const x = cos(a), y = sin(a)
-      const s = r + 0.072 * sin(a * 8 - t * 6)
-      const w = (0.31 + 0.1 * cos(a * 5 + t)) * taper
-      const slope = k === 1 ? -0.48 : 0.42
-      pen(s * x, s * (y * 0.53 + slope * x), s * y * 0.82, x * w, y * w, 0)
-    })
-  }
-  // Stepped forks travel outward, with a new silhouette every few frames.
-  const tick = Math.floor(age * 8)
-  for (let k = 0; k < 6; k++) {
-    const a = k * tau / 6 + 0.47 + 0.25 * sin(tick + k)
-    const life = ease(-0.34, 0, age) * (1 - ease(0.78, 1.31, age))
-    paint(0x4d0dbd, 0xe5aaff, life * (0.78 + 0.2 * sin(tick + k)), (u, taper, pen) => {
-      const h = u * 12, seed = Math.floor(h) + tick * 54 + k * 71
-      const bend = (noise(seed) * (1 - h % 1) + noise(seed + 1) * (h % 1) - 0.5) * 0.86
-      const r = 0.85 + u * 3.65
-      const w = (0.215 - 0.14 * u) * taper
-      pen(r * cos(a) - bend * sin(a), r * sin(a) + bend * cos(a), 0.5 - k % 3,
-        -sin(a) * w, cos(a) * w, 0)
-    })
-  }
-}
-
 function vortex(paint, age) {
   const life = ease(-0.46, 0.03, age) * (1 - ease(0.87, 1.66, age))
   const spin = -2.1 * age - 1.86 * ease(-0.23, 0.35, age)
@@ -163,21 +117,6 @@ function vortex(paint, age) {
       const w = taper * (k < 3 ? 0.37 + 0.12 * cos(a * 9 + age * 8) : 0.07)
       const x = cos(a), y = sin(a)
       pen(x * r, y * r, 1.33 * sin(a + age) - 0.35, x * w, y * w, 0)
-    })
-  }
-}
-
-function slash(paint, age) {
-  // The leading edge follows the blade's negative Y axis in its local frame.
-  const sweep = ease(-0.14, 0.14, age)
-  const life = sweep * (1 - ease(0.46, 1.32, age))
-  const length = 0.27 + sweep * 3.42
-  for (let k = 0; k < 5; k++) {
-    paint(k === 0 ? 0x070726 : 0x002d83, k < 2 ? 0xff1422 : 0x50cfff, life, (u, taper, pen) => {
-      const a = (1 - u) * length - age * 0.74 + k * 0.036
-      const r = 2.17 + age * 1.18 + [0, 0.51, 0.7, -0.64, 0.89][k] + 0.05 * sin(14 * a)
-      const w = taper * (k ? 0.21 - 0.029 * k : 1.17 + 0.19 * sin(a * 19))
-      pen(sin(a) * r, -cos(a) * r, -0.14 - (1 - u) * 1.2, sin(a) * w, -cos(a) * w, 0)
     })
   }
 }
@@ -197,16 +136,12 @@ function converge(paint, age) {
   }
 }
 
-// Each droplet or spark points along the tangent of its trajectory.
+// Each spark points along the tangent of its trajectory.
 // A shared seed keeps repeated playback stable under dropped frames.
-const sparks = [
-  [],
-  [0xf6ffff, 0x7cf5ff, 0x20bddc],
-  [0xf6eaff, 0xfbc9ff, 0x873ef9],
-  [0xfff7ac, 0xff8c06, 0xfd4311],
-  [0xd6ffff, 0xff1432, 0x4dc9ff],
-  [0x87edff, 0xffcb57, 0xbebaff],
-]
+const sparks = {
+  3: [0xfff7ac, 0xff8c06, 0xfd4311],
+  5: [0x87edff, 0xffcb57, 0xbebaff],
+}
 function shards(count) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(
@@ -238,15 +173,8 @@ function shards(count) {
       const a = angle - (index === 3 ? 2.5 * speedFactor : 0)
       const r = (index === 5 ? 0 : 0.76) + speedFactor * (1.22 + speed * 3.9)
       const depthOffset = (depth - 0.5) * 5 * speedFactor
-      if (index === 1) {
-        const vy = 3.2 + speed * 7
-        const vx = cos(a) * 3.5
-        pen.position.set(cos(a) * 1.75 + vx * t, -2 + vy * t - 6.6 * t * t, depthOffset)
-        pen.rotation.z = Math.atan2(vy - t * 13.2, vx)
-      } else {
-        pen.position.set(cos(a) * r, sin(a) * r - t * t * 0.58, depthOffset)
-        pen.rotation.z = a - (index === 3 ? 0.88 : 0)
-      }
+      pen.position.set(cos(a) * r, sin(a) * r - t * t * 0.58, depthOffset)
+      pen.rotation.z = a - (index === 3 ? 0.88 : 0)
       pen.scale.set(size * (2 + (1 - life) ** 4 * 16), size, 1)
       pen.updateMatrix()
       obj.setMatrixAt(used++, pen.matrix)
@@ -257,7 +185,7 @@ function shards(count) {
   return { obj, update }
 }
 
-const draw = [null, crest, thunder, vortex, slash, converge]
+const draw = { 3: vortex, 5: converge }
 export function accents(lightweight) {
   const obj = new T.Group()
   const strokes = brushes(lightweight ? 108 : 156)
@@ -266,15 +194,11 @@ export function accents(lightweight) {
   return {
     obj,
     update(index, prop, camera, beat) {
-      obj.visible = index > 0 && beat.age > -CONTACT && beat.age < 1.75
+      obj.visible = !!draw[index] && beat.age > -CONTACT && beat.age < 1.75
       if (!obj.visible) return
       if (prop) obj.position.copy(prop.position)
       else obj.position.set(0, 0, 0)
       obj.quaternion.copy(camera.quaternion)
-      if (index === 4) {
-        // Maintain the blade's exact sweep even as the visitor orbits it.
-        strokes.obj.quaternion.copy(camera.quaternion).invert().multiply(prop.quaternion)
-      } else strokes.obj.quaternion.identity()
       strokes.begin(beat.age)
       draw[index](strokes.paint, beat.age)
       strokes.finish()

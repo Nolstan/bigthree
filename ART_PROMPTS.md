@@ -1,4 +1,28 @@
-# Finale illustration prompts
+# Film illustration prompts
+
+## Film prologue
+
+The built-in image generation tool adapted `public/posters/trio.webp` into three transparent drawings. Each prompt started with the following paragraph. The original sunset was the source for the fourth edit. WebP files live in `public/art/`.
+
+Adapt the supplied trio illustration into ONE isolated high-resolution 2D animation cel for the prologue of this same anime poster. Draw ONLY the requested character on true transparent background. The reference is the character model and ink style, not the layout. Match the authentic facial design and costume exactly. Portrait 4:5 vertical composition from the waist up, head large in the upper third and torso filling the lower two thirds to the bottom edge, tight framing. Full silhouette of hair, headgear and both shoulders inside the frame, very little empty margin at top. No captions, no background, no other characters, no logo or lettering, no outline sticker border, no scenery, NO particles, NO floating marks outside the silhouette. Professional traditional Japanese shonen manga cover art, bold variable brush outlines, crisp handmade pen nib hatching in the shadows, confident cel shadow shapes in dense warm blacks, some screen-printed paper grain, saturated colors, sharp amber-gold edge light from a sunset directly behind, high-contrast, warm peach sunlit faces. Flat graphic 2D ink illustration, never 3D rendering, never photorealism.
+
+### `prologue-luffy.webp`
+
+Only the central character, Monkey D. Luffy from One Piece. New pose. Looking straight into the viewer's eyes, head dipped a little forward, eyes fully visible under the hat, wild tousled black bangs, round white eyes with small black pupils, little stitched scar below his left eye on viewer's right, determined eyebrows, gigantic joyous crescent of clenched white teeth, iconic adventurous grin. His RIGHT hand, appearing on viewer's LEFT, is holding the near left edge of his wide golden woven straw hat, thumb UNDER the brim, fingers resting on top of brim, bent elbow to viewer left. He tips his hat forward. Entire broad straw hat with vivid red ribbon inside frame. Open vivid scarlet long-sleeved pirate cardigan, gold buttons, sleeves rolled up, bare lean muscular chest with the large X scar clearly visible, yellow sash just showing below. His free arm is down. Heroic wind blows the red jacket out to the right. Make that grinning face striking and unmistakable at first glance.
+
+### `prologue-naruto.webp`
+
+Only the blond character from the left part of the input, Naruto Uzumaki from Shippuden. Turn him slightly more towards us, near three-quarter view facing to viewer's LEFT, body turned to viewer's left. Striking blue eyes sharply focused towards the left edge of image. Strong defiant determination in his brows. Bright golden yellow spiky hair, THREE black whisker lines on EACH cheek, broad black cloth forehead protector with reflective metal plate and the correct engraved Konoha Leaf spiral. Black and orange zip-up high collar Shippuden jacket with red Uzumaki swirl patch on the upper arm on viewer right. HOLD A NINJA HAND SEAL with both hands in front, two upright index fingers side by side just in front of his chin, rest of fingers interlocked naturally, bare hands with correct anatomy. Keep his face completely visible. Midnight-black trailing headband ties blowing to the right. Make his eyes and headband especially striking.
+
+### `prologue-ichigo.webp`
+
+Only the orange haired man on the right of the illustration, Ichigo Kurosaki, Bleach. Intense, confident and composed. Windswept vivid ORANGE jagged spikes of hair exactly like the reference, handsome angular face with stern narrow brown eyes and frowning brows. Three-quarter view, head turning to look toward viewer RIGHT, his near shoulder in foreground. Black shihakusho flowing robes, white undercollar and diagonal white sword strap. His huge black Zangetsu sword with a clean broad silver-white edge rests on the back of his shoulders, running diagonally UP to viewer LEFT behind his back. The white cloth-wrapped sword handle points down to viewer RIGHT in front of his shoulder, his hand holding the hilt. Let the far blade go off the left edge if needed, but preserve his full hair, face, shoulders and sword grip. Windblown cloth. A touch of cold icy-blue reflected light just on the outer black sleeve and blade. Highly recognizable portrait.
+
+### `opening.webp`
+
+Use this existing artwork as the edit target. Remove the entire human figure, including every last trace of his scarf, hair, ribbons, robes, and shoes, and inpaint the missing sun, sky and sea behind. Create the clean EMPTY environment background plate of the same 16:9 wide cinematic hand-drawn anime red sunset ocean scene. Preserve the gorgeous painted dramatic red-orange clouds, round pale golden blazing sun high at x=72%, distant silhouette of mountainous island coastline and its golden reflections on waves, small seagulls, dark rocky foreground. Preserve the dark quiet left 40% for a title to be added separately. Keep horizon level. No figure, no characters, no human silhouette, no scarf, no text, no marks or typography. Full bleed cinematic wide illustration.
+
+## Finale
 
 These are the final prompts used with the built-in imagegen tool. The first three use the supplied references in upload order. The other four use the corresponding high-resolution illustrations as their source. The project serves WebP copies under `public/art/`.
 

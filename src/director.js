@@ -22,8 +22,11 @@ export function direct(root, setChapter) {
     index: start, progress: start, x: 0, y: 0, beat: -1, paused: false, reduced: false,
   }
   const stage = root.querySelector('main')
+  const content = stage.querySelector('.content')
   const curtain = root.querySelector('.cut')
   const backgrounds = [...root.querySelectorAll('.landscape')]
+  const prologue = stage.querySelector('.prologue')
+  const cels = [...prologue.querySelectorAll('img')]
   const meter = root.querySelector('.track i')
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const portrait = matchMedia('(max-aspect-ratio: 9/10)')
@@ -42,6 +45,7 @@ export function direct(root, setChapter) {
     if (img.dataset.loaded !== art) {
       img.dataset.loaded = art
       img.src = '/art/' + art + '.webp'
+      if (i === 0) cels.forEach(cel => { cel.src = cel.dataset.src })
     }
   }
   function loadStudio() {
@@ -62,6 +66,7 @@ export function direct(root, setChapter) {
     state.index = index
     state.reduced = preference.matches
     if (index !== previous) {
+      if (previous === 0) content.style.visibility = ''
       if (previous !== -1) history.replaceState(null, '', '#' + scenes[index].id)
       setChapter(index)
       previous = index
@@ -75,6 +80,17 @@ export function direct(root, setChapter) {
     const still = state.reduced
     const q = still || p > reunion ? 0 : d * 2
     const zoom = q * q
+    if (index === 0) {
+      // A glint passes from the blade to the headband before Luffy dips his hat.
+      const lens = prologue.style
+      lens.setProperty('--steel', ease(0, .37, q))
+      lens.setProperty('--leaf', ease(.12, .56, q))
+      lens.setProperty('--tip', ease(.28, .8, q))
+      lens.setProperty('--push', (q * .33 + zoom * .67) * 488 + 'px')
+      lens.setProperty('--aim', ease(.4, .96, q))
+      stage.style.setProperty('--leave', ease(.23, .77, q))
+      content.style.visibility = q >= .77 ? 'hidden' : ''
+    }
     const plate = backgrounds[Math.min(index, reunion)]
     plate.style.transform = 'scale(' + (1.003 + 0.22 * zoom) + ') rotate(' + -q * zoom * 2.5 + 'deg)'
     stage.style.setProperty('--drift', -q * zoom * 7 + 'vw')
@@ -144,11 +160,19 @@ export function direct(root, setChapter) {
     else advance(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key) ? 1 : -1)
   }
   function pointer(e) {
-    if (state.reduced || e.pointerType === 'touch') return
+    if (state.reduced || state.paused || e.pointerType === 'touch') return
     state.x = (e.clientX / innerWidth) * 2 - 1
     state.y = (e.clientY / innerHeight) * 2 - 1
+    if (state.index === 0) look()
   }
-  function resetPointer() { state.x = state.y = 0 }
+  function look() {
+    prologue.style.setProperty('--pan', state.x * 1.55 + 'vw')
+    prologue.style.setProperty('--tilt', state.y * 1.05 + 'vh')
+  }
+  function resetPointer() {
+    state.x = state.y = 0
+    look()
+  }
   function hash() { if (inFilm()) go(chapter()) }
   function reframe() {
     if (backgrounds[reunion].src) warm(reunion)
@@ -183,7 +207,8 @@ export function direct(root, setChapter) {
   ]
   listeners.forEach(([el, name, fn]) => el.addEventListener(name, fn, { passive: name !== 'keydown' }))
   const opening = start > reunion ? ending.ready() : backgrounds[start].decode()
-  Promise.allSettled([opening, document.fonts.ready]).then(() => {
+  const drawings = start === 0 ? cels.map(cel => cel.decode()) : []
+  Promise.allSettled([opening, ...drawings, document.fonts.ready]).then(() => {
     if (!destroyed) {
       document.getElementById('loading')?.remove()
       root.classList.add('ready')

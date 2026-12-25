@@ -1,6 +1,7 @@
 // The camera kick and trails use a shared contact point on the scroll track.
 export const CONTACT = 0.62
 export const DURATION = 2.46
+export const DRUMS = [0, 0.31, 0.65]
 
 export function ease(a, b, t) {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)))
@@ -31,7 +32,7 @@ export function sampleBeat(out, index, time) {
   out.beat = 0
   if (index === 2) {
     // Each expanding pressure wave starts on a drum hit.
-    for (const delay of [0, 0.31, 0.65]) {
+    for (const delay of DRUMS) {
       const d = age - delay
       if (d > 0) out.beat += Math.sin(d * 17) * Math.exp(-6 * d) * rest
     }

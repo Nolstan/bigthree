@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
 import './ending.css'
 import { BrushButton, Icon } from './Icons'
 import { Bankai } from './Bankai'
+import { Prologue } from './Prologue'
 import { scenes, last, chapter, reunion } from './scenes'
 import { direct, filmHeight } from './director'
 import { ChapterMenu, Header, Progress, Controls } from './Navigation'
@@ -98,6 +99,7 @@ export default function Film({ onExit }) {
               style={{ '--focus': focus }}
             />
           ))}
+          <Prologue />
           <div className="shade" />
         </div>
         <div className="print" style={index > 0 && index < reunion ? { '--poster': 'url(/art/' + s.id + '-still.webp)' } : undefined} />
@@ -149,6 +151,7 @@ export default function Film({ onExit }) {
       {menu && (
         <ChapterMenu
           current={index}
+          firstPreview={<Prologue preview />}
           choose={(i) => {
             toggleMenu(false)
             move(i)
