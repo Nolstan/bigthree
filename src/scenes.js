@@ -1,0 +1,74 @@
+export const scenes = [
+  {
+    id: 'prologue',
+    name: 'Prologue',
+    art: 'opening',
+    focus: '74%',
+    color: '#ff4226',
+    alt: 'A wanderer in a red scarf looks out over a black ocean at sunset.',
+  },
+  {
+    id: 'one-piece',
+    name: 'One Piece',
+    art: 'tide',
+    focus: '70%',
+    color: '#ff5235',
+    jp: 'ワンピース',
+    hero: 'Monkey D. Luffy',
+    alt: 'A ship rides a wall of turquoise water beneath a break in the storm.',
+    caption:
+      'A borrowed hat. A promise to return it. Somewhere beyond the last island, a boy from the East Blue is chasing the freedom to go wherever he wants.',
+  },
+  {
+    id: 'gear-5',
+    name: 'Gear 5',
+    art: 'dawn',
+    focus: '66%',
+    color: '#ffc4eb',
+    jp: 'ギア 5',
+    hero: 'Monkey D. Luffy',
+    alt: 'White clouds spiral into a bolt of violet lightning above floating islands.',
+    caption:
+      'His heartbeat sets the rhythm. The ground springs back under his feet. In the middle of a fight for his life, Luffy starts to laugh.',
+  },
+  {
+    id: 'naruto',
+    name: 'Naruto',
+    art: 'moon',
+    focus: '79%',
+    color: '#ff9f36',
+    jp: 'ナルト',
+    hero: 'Naruto Uzumaki',
+    alt: 'A fox made of fire stretches across a golden moon above a forest shrine.',
+    caption:
+      'He once wanted the whole village to know his name. Now he knows the name of the fox sealed inside him. Even Kurama can become a friend.',
+  },
+  {
+    id: 'bleach',
+    name: 'Bleach',
+    art: 'void',
+    focus: '72%',
+    color: '#76c9ff',
+    jp: 'ブリーチ',
+    hero: 'Ichigo Kurosaki',
+    alt: 'Fragments of black stone hover above a ruined city in blue moonlight.',
+    caption:
+      'He could see spirits long before he held a sword. Between the living and the dead, Ichigo draws his blade for the people he can still protect.',
+  },
+  {
+    id: 'finale',
+    name: 'Finale',
+    art: 'united',
+    focus: '50%',
+    color: '#ff4226',
+    alt: 'Three travelers stand on a single ridge between the burning forest, the ocean and the blue city.',
+  },
+]
+export const last = scenes.length - 1
+export const inFilm = () => scenes.some((s) => '#' + s.id === location.hash)
+export const chapter = () =>
+  Math.max(
+    0,
+    scenes.findIndex((s) => '#' + s.id === location.hash),
+  )
+export const pad = (n) => String(n).padStart(2, '0')

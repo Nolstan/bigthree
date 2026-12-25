@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.source-audio/
+.taste-skill/
+.kombai/
+*.mp4
+*.webm
+test-output/

@@ -1,0 +1,282 @@
+.gallery {
+  height: 100dvh;
+}
+.branding {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 42px);
+}
+.toCast {
+  letter-spacing: 0.13em;
+  font-size: clamp(13px, 1.05vw, 18px);
+  font-weight: 600;
+  text-shadow: 1px 1px 3px #000;
+}
+.toCast:hover {
+  color: var(--color);
+}
+.gallery main {
+  touch-action: pinch-zoom;
+}
+.poster,
+.poster picture,
+.poster picture::after,
+.illustration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.poster {
+  background: #070708;
+}
+.illustration {
+  object-fit: cover;
+  object-position: var(--focus, 65%) 14%;
+}
+.poster picture::after {
+  content: '';
+  background:
+    linear-gradient(#050407bd, transparent 20%, transparent 74%, #050407df),
+    linear-gradient(90deg, #06060a77, #06060940 33%, transparent 60%);
+}
+.gallery .series button::after {
+  transition: none;
+}
+.gallery .playMode {
+  font-weight: 700;
+  font-size: clamp(14px, 1.1vw, 20px);
+}
+[data-page='luffy'] .poster {
+  background: #140807;
+}
+[data-page='luffy'] .illustration {
+  width: 110%;
+  height: 100%;
+  left: auto;
+  right: -16%;
+  object-position: 50% 19.5%;
+  mask-image: linear-gradient(90deg, transparent 20%, black 47%);
+}
+[data-page='luffy'] picture::after {
+  background:
+    linear-gradient(#0c0507b0, transparent 19%, transparent 69%, #0a0506de),
+    linear-gradient(90deg, #100605e6, #100605ad 30%, transparent 55%);
+}
+.inscription {
+  position: absolute;
+  left: 8vw;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 36vw;
+  color: #fffaf3;
+  text-shadow: 1px 2px 12px #04040777;
+}
+.inscription .heading {
+  color: var(--color);
+  font-size: clamp(13px, 1.17vw, 22px);
+  letter-spacing: 0.24em;
+  margin: 0 0 3vh;
+}
+.inscription .heading i {
+  background: var(--color);
+}
+.inscription h1 {
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  font: 400 min(8.9vw, 15svh)/1.05 var(--display);
+  letter-spacing: -0.021em;
+  transform-origin: left bottom;
+  transform: skewY(-3deg) skewX(-6deg);
+  margin-left: -0.1em;
+}
+.inscription h1 span:first-child {
+  font-size: 0.42em;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.1em;
+  margin-left: 0.04em;
+}
+.inscription blockquote {
+  margin: 4.5vh 0 0.6em;
+  max-width: 24ch;
+  font:
+    italic 500 clamp(21px, 2.1vw, 47px)/1.22 Georgia,
+    serif;
+  text-wrap: balance;
+  user-select: text;
+}
+.inscription a {
+  color: #e8e4e3;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 clamp(13px, 1.06vw, 19px) var(--label);
+  letter-spacing: 0.15em;
+  text-decoration: none;
+  text-transform: uppercase;
+  gap: 12px;
+}
+.inscription a svg {
+  transform: rotate(-45deg);
+  color: var(--color);
+}
+.inscription a:hover {
+  color: var(--color);
+}
+.castMenu .all {
+  width: min(55vw, 790px);
+  padding-top: 95px;
+}
+.castMenu .head {
+  z-index: 1;
+}
+.castMenu .all button {
+  font-size: clamp(24px, min(4.2vw, 5.45svh), 76px);
+}
+.castMenu .all button[aria-current] small,
+.castMenu .all button:hover {
+  color: var(--color);
+}
+.castMenu .preview:after {
+  background:
+    linear-gradient(90deg, #060608 0%, #090809da 36%, transparent 90%),
+    linear-gradient(#050609aa, transparent 50%);
+}
+
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 13/10) {
+  .inscription {
+    left: 6vw;
+    width: 39vw;
+  }
+  .inscription h1 {
+    font-size: 10vw;
+  }
+  .illustration {
+    object-position: 54% top;
+  }
+  [data-page='naruto'] .illustration {
+    object-position: 65% top;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .gallery .series {
+    display: none;
+  }
+  .illustration {
+    height: 72%;
+    top: 0;
+    object-position: var(--focus) top;
+    mask-image: linear-gradient(black 70%, transparent 100%);
+  }
+  .poster picture::after {
+    background: linear-gradient(#06070a9c, transparent 18%, transparent 36%, #08080aba 62%, #070708 74%);
+  }
+  [data-page='luffy'] .illustration {
+    width: 184%;
+    right: -38%;
+    height: 82%;
+    object-position: 50% 11%;
+    mask-image: linear-gradient(black 60%, transparent 95%);
+  }
+  .inscription {
+    width: 88%;
+    top: auto;
+    transform: none;
+    bottom: calc(10svh + 12px);
+    left: var(--frame);
+  }
+  .inscription .heading {
+    margin-bottom: 2.1svh;
+    gap: 12px;
+  }
+  .inscription h1 {
+    font-size: min(18.5vw, 9.7svh);
+  }
+  .inscription blockquote {
+    margin: 2.8svh 0 0;
+    font-size: clamp(18px, min(5.5vw, 2.75svh), 34px);
+    max-width: 28ch;
+  }
+  .inscription a {
+    font-size: 12px;
+  }
+  .castMenu .all {
+    width: 85vw;
+  }
+  .castMenu .all button {
+    font-size: clamp(22px, min(7.2vw, 4.8svh), 52px);
+    padding: 1.2vh 0;
+  }
+  .castMenu .preview:after {
+    background: #08070db0;
+  }
+}
+@media (max-width: 600px) {
+  .gallery .progress {
+    gap: 8px;
+  }
+  .gallery .playMode {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    gap: 6px;
+  }
+  .gallery .track {
+    width: 10vw;
+  }
+}
+@media (max-width: 370px) {
+  .toCast {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .branding {
+    gap: 8px;
+  }
+  .tools {
+    gap: 10px;
+  }
+  .gallery .playMode {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    gap: 3px;
+  }
+  .gallery .track {
+    width: 7vw;
+  }
+  .gallery .filmControls {
+    gap: 4px;
+  }
+  .gallery .playMode {
+    left: 47%;
+  }
+  .gallery .progress {
+    gap: 5px;
+  }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  .inscription {
+    width: 39vw;
+    left: 6vw;
+    top: 53%;
+  }
+  .inscription h1 {
+    font-size: min(9vw, 13.8vh);
+  }
+  .inscription blockquote {
+    font-size: clamp(16px, 4vh, 21px);
+    margin: 2.6vh 0 0;
+  }
+  .inscription .heading {
+    display: none;
+  }
+  .inscription a {
+    font-size: 12px;
+    min-height: 34px;
+  }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .inscription .heading {
+    display: none;
+  }
+}

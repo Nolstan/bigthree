@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 58">
+  <defs>
+    <path id="s" d="M2 52l4-12-3 3L18 9l3-2-2 5L25 3l-1 5 7-5-5 13 4-4L10 49l1-5-6 10 1-7zM14 24L.5 48l5-13zm6-13L28 0l-3 7z"/>
+  </defs>
+  <circle fill="#f53220" cx="39" cy="29" r="23"/>
+  <g fill="#fffaf5"><use href="#s" y="2"/><use href="#s" x="20" y="1"/><use href="#s" x="40"/></g>
+</svg>
