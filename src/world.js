@@ -2,6 +2,7 @@ import * as T from 'three'
 import { strawHat, kunai, blade, fleet } from './models'
 import { clouds, flecks, fragments, stream, water } from './effects'
 import { accents, passage } from './cinematics'
+import { reunion } from './scenes'
 import { sampleBeat } from './timing'
 
 const pi = Math.PI
@@ -211,7 +212,7 @@ export function createWorld(canvas, state, onTap) {
   function draw(now) {
     const i = state.index
     const still = state.reduced
-    if (state.paused || document.hidden) {
+    if (state.paused || document.hidden || i > reunion) {
       lastFrame = now
       return
     }
@@ -231,8 +232,7 @@ export function createWorld(canvas, state, onTap) {
     lastFrame = now
     sampleBeat(beat, i, still ? -1 : state.beat)
     const { coil, swing, kick } = beat
-    // Ease the environment nearly to a stop on contact, while the action
-    // and audio continue on the director's real-time clock.
+    // Ease the environment nearly to a stop on contact.
     t += still ? 0 : dt * (1 - 0.93 * kick)
     const d = clamp(state.progress - i, -0.5, 0.5)
     if (lastShot !== i) {

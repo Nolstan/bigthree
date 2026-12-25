@@ -26,16 +26,8 @@
 .journey[data-ink='yes'] > .head {
   color: var(--ink);
 }
-.journey .series button,
-.journey .sound button {
+.journey .series button {
   text-shadow: none;
-}
-.journey .divider {
-  background-color: currentColor;
-  opacity: 0.35;
-}
-.journey .volume {
-  color: white;
 }
 .journey > .head::after {
   content: '';
@@ -507,9 +499,6 @@ main.landing {
 
 .castIndex {
   min-height: var(--page);
-}
-.journey > .head:has(+ .landing) .sound {
-  z-index: 2;
 }
 @media (min-aspect-ratio: 1/1) and (max-width: 1100px) {
   .coverType .launch {

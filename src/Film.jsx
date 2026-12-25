@@ -1,31 +1,17 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import './ending.css'
 import { BrushButton, Icon } from './Icons'
-import { scenes, last, chapter } from './scenes'
-import { direct } from './director'
+import { scenes, last, chapter, reunion } from './scenes'
+import { direct, filmHeight } from './director'
 import { ChapterMenu, Header, Progress, Controls } from './Navigation'
 
 const actions = ['', 'Ride the storm', 'Drums of liberation', 'Release chakra', 'Bankai']
-function TitleCard({ index, playing, director }) {
-  const card = useRef()
+function TitleCard({ index, director }) {
   const s = scenes[index]
-  useLayoutEffect(() => {
-    const context = gsap.context(() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.from(
-        '.type',
-        { duration: 0.82, scale: 1.14, xPercent: -5, rotation: -3, clipPath: 'inset(0% 100% 0% 0%)' },
-        0,
-      )
-        .from('.subtitle', { duration: 0.63, x: -32, autoAlpha: 0 }, 0.23)
-        .from('.action', { duration: 0.6, y: 16, autoAlpha: 0 }, 0.33)
-    }, card)
-    return () => context.revert()
-  }, [index])
+  if (index > reunion) return null
   if (index === 0)
     return (
-      <section className="card intro" ref={card}>
+      <section className="card intro">
         <div className="subtitle heading" lang="ja">
           <i />
           三大アニメ
@@ -34,28 +20,28 @@ function TitleCard({ index, playing, director }) {
           <img src="/art/title.webp" alt="The Big Three" draggable="false" />
         </h1>
         <div className="action">
-          <BrushButton icon={playing ? 'pause' : 'play'} onClick={() => director.current.play()}>
-            {playing ? 'Pause' : 'Play experience'}
+          <BrushButton icon="down" onClick={() => director.current.go(1)}>
+            Enter the film
           </BrushButton>
         </div>
       </section>
     )
-  if (index === last)
+  if (index === reunion)
     return (
-      <section className="card finale" ref={card}>
+      <section className="card finale">
         <h2 className="type">Three worlds. One legend.</h2>
         <p className="subtitle">
           One Piece <b>×</b> Naruto <b>×</b> Bleach
         </p>
         <div className="action">
-          <BrushButton icon="replay" onClick={() => director.current.go(0)}>
-            Replay intro
+          <BrushButton icon="down" onClick={() => director.current.go(reunion + 1)}>
+            Enter finale
           </BrushButton>
         </div>
       </section>
     )
   return (
-    <section className="card story" ref={card}>
+    <section className="card story">
       <div className="heading subtitle" lang="ja">
         <i />
         {s.jp}
@@ -79,20 +65,18 @@ function TitleCard({ index, playing, director }) {
   )
 }
 
-export default function Film({ audio, autoplay, onExit }) {
+export default function Film({ onExit }) {
   const root = useRef(),
     director = useRef()
   const [index, scene] = useState(chapter)
   const [menu, setMenu] = useState(false)
-  const [playing, setPlaying] = useState(false)
   const trigger = useRef()
   useLayoutEffect(() => {
-    director.current = direct(root.current, audio, scene, setPlaying)
-    if (autoplay) director.current.play()
+    director.current = direct(root.current, scene)
     return () => {
       director.current.dispose()
     }
-  }, [audio, autoplay])
+  }, [])
   const move = (i) => director.current.go(i)
   const toggleMenu = (open) => {
     director.current.pause(open)
@@ -101,10 +85,10 @@ export default function Film({ audio, autoplay, onExit }) {
   }
   const s = scenes[index]
   return (
-    <div className="film" ref={root} data-scene={s.id} style={{ '--color': s.color }} data-drawn="">
+    <div className="film" ref={root} data-scene={s.id} style={{ '--color': s.color, '--count': filmHeight }}>
       <main>
         <div className="background" role="img" aria-label={s.alt}>
-          {scenes.map(({ art, focus }, i) => (
+          {scenes.slice(0, reunion + 1).map(({ art, focus }, i) => (
             <img
               key={art}
               className={'landscape ' + art}
@@ -115,15 +99,30 @@ export default function Film({ audio, autoplay, onExit }) {
           ))}
           <div className="shade" />
         </div>
-        <div className="print" style={{ '--poster': 'url(/art/' + s.id + '-still.webp)' }} />
-        <canvas aria-hidden="true" />
+        <div className="print" style={index > 0 && index < reunion ? { '--poster': 'url(/art/' + s.id + '-still.webp)' } : undefined} />
+        <canvas className="world" aria-hidden="true" />
         <div className="vignette" />
         <div className="content" aria-live="polite" aria-atomic="true">
-          <TitleCard key={index} index={index} director={director} playing={playing} />
+          <TitleCard key={index} index={index} director={director} />
         </div>
         <div className="cut" />
+        <section className="ending" hidden aria-label="Final sequence">
+          <canvas className="frames" aria-hidden="true" />
+          <div className="closingTitle summon">
+            <div className="heading"><i /><span>Naruto Uzumaki</span><b lang="ja">口寄せの術</b></div>
+            <h2>Summoning</h2>
+          </div>
+          <div className="closingTitle second">
+            <div className="heading"><i /><span>Monkey D. Luffy</span><b lang="ja">ギア 2</b></div>
+            <h2>Gear Second</h2>
+          </div>
+          <div className="closingTitle bankai">
+            <div className="heading"><i /><span>Ichigo Kurosaki</span><b lang="ja">卍解</b></div>
+            <h2>Bankai</h2>
+            <BrushButton icon="replay" onClick={() => move(0)}>Start again</BrushButton>
+          </div>
+        </section>
         <Header
-          audio={audio}
           onMenu={() => toggleMenu(true)}
           trigger={trigger}
           menu={menu}
@@ -133,18 +132,14 @@ export default function Film({ audio, autoplay, onExit }) {
         />
         <footer>
           <Progress index={index} entries={scenes} onClick={() => toggleMenu(true)} />
-          {index === 0 && !playing ? (
-            <button className="explore" onClick={() => move(1)}>
+          {index < last ? (
+            <button className="explore" onClick={() => director.current.advance(1)} aria-label="Scroll to the next scene">
               <span className="mouse" />
-              <span>Scroll to explore</span>
+              <span>{index === 7 ? 'Scroll to strike' : index === 8 ? 'Scroll to break through' : 'Scroll to explore'}</span>
             </button>
           ) : (
-            <button
-              className="playMode"
-              onClick={() => (index === last && !playing ? move(0) : director.current.play())}
-            >
-              <Icon name={playing ? 'pause' : index === last ? 'replay' : 'play'} size={18} />
-              {playing ? 'Pause' : index === last ? 'Return' : 'Play'}
+            <button className="playMode" onClick={onExit}>
+              Exit film
             </button>
           )}
           <Controls step={(dir) => director.current.advance(dir)} />

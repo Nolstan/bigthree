@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { launch } from './local.mjs'
 import { makeThrow } from '../src/throw.js'
 
-const dummy = makeThrow({ transition() {}, enabled: false })
+const dummy = makeThrow()
 dummy.hold(0.03, 0.04, 110)
 dummy.drag(0.32, 0.21, 260)
 dummy.release(false)

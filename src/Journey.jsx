@@ -34,7 +34,7 @@ function FrontPage({ jump, watch }) {
             <span>
               <Icon name="play" size={15} />
             </span>{' '}
-            Play film
+            Enter film
           </button>
         </div>
       </div>
@@ -57,7 +57,7 @@ function Index({ showPortrait, watch, jump }) {
       <div className="rosterTop">
         <h2>Character index</h2>
         <button className="watch" onClick={watch}>
-          <Icon name="play" size={16} /> Play 3D film
+          <Icon name="play" size={16} /> Explore film
         </button>
       </div>
       <div className="roster">
@@ -120,7 +120,6 @@ function Deck({ stage, card, chapter, step, showPortrait, jump }) {
     }
     state.back = !state.back
     turn(state.back)
-    state.audio.transition()
   }
   stage.current.flip = flip
   useLayoutEffect(() => {
@@ -285,24 +284,19 @@ function Deck({ stage, card, chapter, step, showPortrait, jump }) {
   )
 }
 
-export function Journey({ audio, watch, showPortrait }) {
+export function Journey({ watch, showPortrait }) {
   const [index, select] = useState(() => pageFromLocation().index)
   const [chapter, setChapter] = useState(() => pageFromLocation().chapter)
   const [menu, setMenu] = useState(false)
   const trigger = useRef(),
     root = useRef()
-  const stage = useRef({ audio, position: chapter, index, back: false, paused: false, el: null })
+  const stage = useRef({ position: chapter, index, back: false, paused: false, el: null })
   const s = stage.current
   const card = cards[index]
   s.paused = menu
   const choose = (i) => {
     s.index = wrap(i)
     select(s.index)
-    const p = cards[s.index]
-    if (s.position > 0.55 && s.position < 3.6) {
-      audio.transition()
-      audio.reveal(p.scene, p.blade)
-    }
     s.sync?.()
   }
   const step = (d) => choose(s.index + d)
@@ -340,13 +334,6 @@ export function Journey({ audio, watch, showPortrait }) {
       s.position = x
       if (section !== previous) {
         setChapter(section)
-        if (section > 0 && section < 4) {
-          const focus = cards[s.index]
-          audio.reveal(focus.scene, focus.blade)
-        } else {
-          audio.index = 0
-          audio.mix()
-        }
         previous = section
       }
       const hash = pageUrl(section, s.index)
@@ -382,19 +369,16 @@ export function Journey({ audio, watch, showPortrait }) {
       window.scrollTo(0, h * x)
       sync()
     }
-    const hide = () => audio.hide(document.hidden)
     window.addEventListener('hashchange', restore)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', resize)
-    document.addEventListener('visibilitychange', hide)
     return () => {
       window.removeEventListener('hashchange', restore)
       clearTimeout(settle)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', resize)
-      document.removeEventListener('visibilitychange', hide)
     }
-  }, [s, audio])
+  }, [s])
   useEffect(() => {
     const key = (e) => {
       if (menu || e.target.matches('input') || e.metaKey || e.altKey || e.ctrlKey) return
@@ -420,7 +404,6 @@ export function Journey({ audio, watch, showPortrait }) {
       style={{ '--color': ink ? '#de321f' : card.color }}
     >
       <Header
-        audio={audio}
         onMenu={() => setMenu(true)}
         trigger={trigger}
         menu={menu}

@@ -1,7 +1,7 @@
 import { MathUtils } from 'three'
 
 // Coordinates are in viewport heights, so a fling feels the same on mobile.
-export function makeThrow(audio) {
+export function makeThrow() {
   const body = { x: 0, y: 0, angle: 0, spin: 0, vx: 0, vy: 0 }
   let hand,
     active = false,
@@ -35,17 +35,14 @@ export function makeThrow(audio) {
     body.vx = body.x > 0 ? -1.5 : 1.5
     body.vy = 1.2
     body.spin = -body.vx * 12
-    audio.transition()
   }
   function release(click) {
     hand = null
     if (click) fling()
-    else audio.transition()
   }
   function update(dt, aspect) {
     limit = Math.max(aspect * 0.5 - Math.min(0.2, aspect * 0.26), 0.075)
     if (hand || !active) return body
-    let bounced = false
     for (let i = 0; i < 3; i++) {
       const t = dt / 3
       // Soft return to the center, with restitution at the page edges.
@@ -59,16 +56,13 @@ export function makeThrow(audio) {
         body.x = clip(body.x, limit)
         body.vx *= -0.73
         body.spin *= -0.85
-        bounced = true
       }
       if (Math.abs(body.y) > 0.23) {
         body.y = clip(body.y, 0.23)
         body.vy *= -0.69
         body.spin += body.vx * 1.5
-        bounced = true
       }
     }
-    if (bounced && audio.enabled) audio.sweep(170, 45, 0.24, 0.22)
     if (Math.abs(body.spin) < 2)
       body.angle = MathUtils.damp(
         body.angle,

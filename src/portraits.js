@@ -48,7 +48,6 @@ export const portraits = [
     color: '#96e89b',
     jp: 'ロロノア・ゾロ',
     focus: '80%',
-    blade: true,
     alt: 'Zoro rests his hand on his three swords beneath an emerald sky.',
     quote: 'Wounds on the back are a swordsman’s shame.',
     source: 'One Piece · Official English',

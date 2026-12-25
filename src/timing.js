@@ -1,5 +1,4 @@
-// Film time is in seconds. The sound cue, camera kick and trails share
-// one contact frame even when the rendering frame rate changes.
+// The camera kick and trails use a shared contact point on the scroll track.
 export const CONTACT = 0.62
 export const DURATION = 2.46
 

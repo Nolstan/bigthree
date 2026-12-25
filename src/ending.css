@@ -1,0 +1,102 @@
+.ending {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #09070a;
+  pointer-events: none;
+  isolation: isolate;
+}
+.ending .frames {
+  mask-image: none;
+}
+.ending::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(#040407b8, transparent 18%, transparent 71%, #030308ce);
+}
+.closingTitle {
+  position: absolute;
+  bottom: 16%;
+  left: 8%;
+  width: min(40vw, 72svh);
+  z-index: 1;
+  filter: drop-shadow(0 3px 10px #000a);
+}
+.closingTitle h2 {
+  font-size: 0;
+  width: 100%;
+  aspect-ratio: 3.1;
+  background: #fff9f2;
+  mask: url(/art/closing-type.webp) center var(--line, 0%) / 100% auto no-repeat;
+  mask-mode: luminance;
+}
+.closingTitle .heading {
+  margin: 0 0 0.35em 0.65em;
+  text-shadow: 0 2px 8px #000;
+  gap: clamp(8px, 1vw, 16px);
+  white-space: nowrap;
+  font-size: clamp(14px, 1.25vw, 22px);
+}
+.closingTitle .heading span {
+  font: 700 1.08em var(--label);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+}
+.closingTitle .heading b {
+  letter-spacing: .22em;
+  font-size: .92em;
+}
+.closingTitle .heading i {width: 2.1em}
+.summon {
+  bottom: 13%;
+  left: 5.5%;
+  width: min(36vw, 62svh);
+}
+.second {
+  --line: 48%;
+  left: 5.5%;
+  width: min(30vw, 54svh);
+}
+.bankai {
+  width: min(27vw, 47svh);
+  left: 5.5%;
+  bottom: 17%;
+  --line: 100%;
+}
+.bankai .brush {
+  margin: 3vh 0 0 1vw;
+  pointer-events: auto;
+}
+.ending[hidden], .closingTitle[hidden] { display: none }
+.film[data-closing] .content, .film[data-closing] .print, .film[data-closing] .world { visibility: hidden }
+.film .chapters .head { z-index: 1 }
+.film .chapters .all { padding-block: max(84px,12svh) 5svh }
+.film .chapters .all button {
+  font-size: clamp(22px, min(4vw, 4.7svh), 60px);
+  padding-block: .55svh;
+}
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 13/10) {
+  .second { top: 21%; bottom: auto }
+}
+@media (max-aspect-ratio: 9/10) {
+  .summon, .second, .bankai {
+    width: min(82vw, 57svh);
+    left: 6vw;
+    bottom: 15%;
+  }
+  .bankai { width: min(71vw, 44svh) }
+  .second { width: min(78vw, 48svh); bottom: 13% }
+  .closingTitle .heading { margin-left: .6em; font-size: 14px }
+  .bankai .brush { margin-top: 1vh; height: 52px }
+  .film .chapters .all button { font-size: clamp(24px, 7vw, 45px); min-height: max(48px, 7.6svh) }
+}
+@media (max-width: 365px), (max-height: 480px) {
+  .closingTitle .heading {font-size: 12px; gap: 7px}
+  .closingTitle .heading i {width: 1.4em}
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .bankai { bottom: 21% }
+  .closingTitle .heading { font-size: 13px }
+  .bankai .brush { margin-top: 1vh; height: 44px }
+}

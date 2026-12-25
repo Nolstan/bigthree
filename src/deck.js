@@ -90,7 +90,7 @@ export async function makeDeck(canvas, state, fallback) {
   const camera = new T.PerspectiveCamera(40, 1, 0.1, 90)
   camera.position.z = 8
   const dust = flecks(software ? 180 : 525)
-  const body = makeThrow(state.audio)
+  const body = makeThrow()
   const props = relics()
   const key = new T.DirectionalLight(0xfff9f4, 2)
   key.position.set(-3, 5, 5)

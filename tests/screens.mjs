@@ -16,9 +16,9 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await wait(1100)
-    for (const i of [0, 1, 2, 3, 4, 5]) {
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       await page.evaluate(
-        (i) => window.scrollTo(0, ((document.documentElement.scrollHeight - innerHeight) * i) / 5),
+        (i) => window.scrollTo(0, innerHeight * (i <= 5 ? i : 5 + 1.75 * (i - 5))),
         i,
       )
       await wait(2450)

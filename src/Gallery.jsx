@@ -30,7 +30,7 @@ function Inscription({ p }) {
   )
 }
 
-export function Gallery({ audio, watch, home, deck }) {
+export function Gallery({ watch, home, deck }) {
   const [index, select] = useState(currentPoster)
   const [menu, openMenu] = useState(false)
   const trigger = useRef()
@@ -52,23 +52,19 @@ export function Gallery({ audio, watch, home, deck }) {
     const onHash = () => {
       if (currentPoster()) select(currentPoster())
     }
-    const hide = () => audio.hide(document.hidden)
     window.addEventListener('hashchange', onHash)
-    document.addEventListener('visibilitychange', hide)
     return () => {
       window.removeEventListener('hashchange', onHash)
-      document.removeEventListener('visibilitychange', hide)
       document.title = 'The Big Three — An Anime Experience'
     }
-  }, [audio])
+  }, [])
   useEffect(() => {
     document.title = index ? p.name + ' — The Big Three' : 'The Big Three — An Anime Experience'
-    audio.reveal(p.scene, p.blade)
     if (navigator.connection?.saveData) return
     const next = new Image()
     next.fetchPriority = 'low'
     next.src = artwork(portraits[(index + 1) % total])
-  }, [index, p, audio])
+  }, [index, p])
   const wheel = useRef({ time: 0, delta: 0, locked: false })
   useEffect(() => {
     if (menu) return
@@ -82,7 +78,7 @@ export function Gallery({ audio, watch, home, deck }) {
       e.preventDefault()
     }
     const scroll = (e) => {
-      if (e.ctrlKey || e.target.closest('.sound')) return
+      if (e.ctrlKey) return
       const w = wheel.current
       const amount =
         (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 36 : 1)
@@ -140,7 +136,6 @@ export function Gallery({ audio, watch, home, deck }) {
           <Inscription p={p} />
         </div>
         <Header
-          audio={audio}
           onMenu={() => openMenu(true)}
           trigger={trigger}
           menu={menu}
@@ -152,7 +147,7 @@ export function Gallery({ audio, watch, home, deck }) {
           <Progress index={index} entries={portraits} onClick={() => openMenu(true)} />
           <button className="playMode watch" onClick={() => watch()}>
             <Icon name="play" size={17} />
-            Play 3D film
+            Explore film
           </button>
           <Controls step={step} label="poster" />
         </footer>

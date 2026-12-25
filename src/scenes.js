@@ -56,14 +56,47 @@ export const scenes = [
       'He could see spirits long before he held a sword. Between the living and the dead, Ichigo draws his blade for the people he can still protect.',
   },
   {
-    id: 'finale',
-    name: 'Finale',
+    id: 'united',
+    name: 'Three worlds',
     art: 'united',
     focus: '50%',
     color: '#ff4226',
     alt: 'Three travelers stand on a single ridge between the burning forest, the ocean and the blue city.',
   },
+  {
+    id: 'summoning',
+    name: 'Summoning',
+    art: 'palm',
+    focus: '65%',
+    color: '#ff9f36',
+    alt: 'Naruto Uzumaki forms five hand seals and plants his palm on the ground. Black ink spreads into a summoning seal as smoke billows out.',
+  },
+  {
+    id: 'gear-second',
+    name: 'Gear Second',
+    art: 'gear-two',
+    focus: '60%',
+    color: '#ff5849',
+    alt: 'Monkey D. Luffy crouches low with one fist on the stone and his straw hat on his back. Steam rises, then holds still.',
+  },
+  {
+    id: 'impact',
+    name: 'Impact',
+    art: 'jet',
+    focus: '70%',
+    color: '#ff5849',
+    alt: 'Luffy looks up and punches the glass. Cracks spread from his knuckles and the fragments fly apart.',
+  },
+  {
+    id: 'finale',
+    name: 'Bankai',
+    art: 'ichigo',
+    focus: '50%',
+    color: '#ff3624',
+    alt: 'Bankai. Red lightning illuminates Ichigo Kurosaki’s eyes, his face half in shadow between two blades.',
+  },
 ]
+export const reunion = scenes.findIndex((scene) => scene.id === 'united')
 export const last = scenes.length - 1
 export const inFilm = () => scenes.some((s) => '#' + s.id === location.hash)
 export const chapter = () =>

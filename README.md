@@ -1,6 +1,6 @@
 # The Big Three
 
-The cover opens on Luffy, Naruto and Ichigo. Scroll down or choose **Explore deck** to deal seven illustrated cards. Turn a card over, scroll closer, then lift an object out of its world and throw it. **View portrait** opens the matching full-screen still. **Play film** starts a separate six-shot WebGL tribute.
+The cover opens on Luffy, Naruto and Ichigo. Scroll down or choose **Explore deck** to deal seven illustrated cards. Turn a card over, scroll closer, then lift an object out of its world and throw it. **View portrait** opens the matching full-screen still. **Enter film** opens the silent scroll-controlled film. Open `/#summoning` to go directly to the closing sequence.
 
 ## The three silent references
 
@@ -21,11 +21,11 @@ Use Node 20.19 or newer in the 20.x line, or 22.12 and above. The workspace has 
 - `npm run dev` starts Vite.
 - `npm run build` produces the static site in `dist/`. Serve that directory at the root of an HTTP origin.
 - `npm run preview` serves the built version locally.
-- `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, audio, reduced motion, WebGL fallback and resizing.
+- `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, silent navigation, reduced motion, WebGL fallback and resizing.
 - `TEST_BUILD=1 npm test` repeats those checks on the static build in `dist/`.
 - `node tests/touch.mjs` checks touchscreen card selection, vertical dragging in the throw area and direct access to the Gear 5 portrait.
-- `node tests/play.mjs` runs a full play-through and checks the six scenes appear in order with one action per story chapter and one in the finale.
-- `node tests/accents.mjs` steps the browser clock to capture the four interactive effects and the finale on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
+- `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the hold, glass impact, reverse navigation, silence and reduced motion.
+- `node tests/accents.mjs` scrubs the four object effects and the reunion on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
 - `npm run screens` captures desktop and mobile views of the journey and film in `test-output/`. Use `node tests/covers.mjs` to check the cover alone at seven sizes.
 - `node tests/posters.mjs` rebuilds the four fallback WebPs from transparent WebGL frames. Run it after changing the models or the camera.
 
@@ -35,21 +35,19 @@ Tests use Playwright Core with Chrome. Set `CHROME_PATH` to point to another loc
 
 | View | Direct link | Controls |
 | --- | --- | --- |
-| Cover | `/` | Explore the deck, choose a series, open the index or play the film. |
+| Cover | `/` | Explore the deck, choose a series, open the index or enter the film. |
 | Deck | `#deck/luffy` | Drag sideways or use Left and Right. Tap a neighboring card to select it. Click the center card or press F to flip it. |
 | Close-up | `#inspect/gear-five` | Scroll to bring the card forward. Open its portrait or choose **Release relic**. |
 | Throw | `#toss/zoro` | Drag from the center and release, or press F to throw again. Scroll near the edges on a touchscreen. |
-| Index | `#characters` | Choose an illustrated portrait or start the 3D film. |
+| Index | `#characters` | Choose an illustrated portrait or open the film. |
 
 Use Up, Down, Page Up and Page Down to move between stages. Home returns to the cover and End jumps to the index. The three deck links accept any portrait identifier from the table below. Devices without WebGL get a two-sided printed card with button controls. Reduced motion skips the animated deal and replaces the throw with a still object selector.
 
 Browse the posters with the three series links, the character menu, the numbered progress control, the arrows, a swipe or the mouse wheel. Each selection opens a still image. The illustration remains stationary. The credit below the dialogue opens its source in a new tab.
 
-Sound starts off on each page load. Enable it with the sound button, then hover or tap to adjust volume. The same audio session follows you into the film and back. **Characters** in the film header returns to the page that launched it.
+The entire site is silent. **Characters** in the film header returns to the view that launched it. Scroll or swipe vertically to move forward and backward. The film waits for input at the prologue. Use the arrow keys, Page Up, Page Down or Space outside controls to step between chapters. Home and End take you to the first and last scenes. Open the menu to jump to a chapter and press Escape to dismiss it.
 
-In the film, move the pointer to change the view slightly. Drag a 3D object horizontally to rotate the view and release to settle it. Activate a prop or its labeled control for a special effect. Vertical swipes and the mouse wheel take over from automatic playback.
-
-Automatic playback stages each chapter’s action once when the camera reaches the object. Use the four labeled controls to replay them individually during playback or manual exploration. Reduced motion keeps the object still and provides feedback through the control. Sound remains optional. The film runs about 40 seconds in normal playback. If the browser stalls for more than 720 ms, the film advances only 240 ms for that frame to keep the next action visible. The background score continues and the impact cues follow the picture.
+Move the pointer to look around the original 3D environments. Drag the objects horizontally to orbit. Each action has a dedicated range in the scroll path. The object and its button are shortcuts that scroll through the corresponding effect. Scroll input cancels these shortcuts. The ending uses the same scroll position for every layer, so scrolling back puts each shard back into place.
 
 | Chapter | Action | What to watch for |
 | --- | --- | --- |
@@ -57,9 +55,9 @@ Automatic playback stages each chapter’s action once when the camera reaches t
 | Gear 5 | Drums of liberation | The hat springs back on three hits. Lightning and pressure rings spread through the clouds. |
 | Naruto | Release chakra | The kunai winds back and turns through three spirals of fire. |
 | Bleach | Bankai | A dark crescent edged in red and blue follows the blade through its cut. |
-| Finale | Enter the last shot | Three trails converge and scatter into colored sparks. |
+| Three worlds | Approach the reunion | Three trails converge and scatter into colored sparks. |
 
-Use the arrow keys or Page Up and Page Down to change scenes, Space outside a control to toggle playback, and Home and End for the first and last scenes. The menu previews all six shots. Escape closes it. The address fragment follows the current scene. Fullscreen is shown when the browser supports it.
+The last four chapters are an original illustrated sequence with anonymous fighters. The supplied recordings provide motion references. No character performance clips or TYBW footage are included.
 
 ## Character artwork and dialogue
 
@@ -86,7 +84,11 @@ The English lines follow the linked editions, with capitalization adjusted for r
 | `#gear-5` | Monkey D. Luffy | Opposite orbit, spring motion, lightning and white vapor |
 | `#naruto` | Naruto Uzumaki | Forest shrine, fox in the moon, falling leaves and rotating kunai |
 | `#bleach` | Ichigo Kurosaki | Tilt from the sword tip, steel reflections and levitating rubble |
-| `#finale` | The three worlds | Converging props give way to a second illustrated composition, separately framed for portrait screens |
+| `#united` | The three worlds | Converging props give way to a second illustrated composition, separately framed for portrait screens |
+| `#summoning` | Hand seals | Three ink panels lead to a palm strike, expanding seal and smoke |
+| `#gear-second` | The hold | A fighter gathers steam, then pauses across a deliberate stretch of scroll |
+| `#impact` | The punch | Cracks spread from the fist and the old frame flies apart |
+| `#finale` | Bankai | A swordsman in the rain, with options to start again or exit the film |
 
 ## Implementation
 
@@ -94,25 +96,27 @@ React owns the controls and accessible titles. `src/Journey.jsx` maps native scr
 
 `src/Gallery.jsx` preloads the next portrait when data saving is inactive. `src/portraits.js` pairs each still with its dialogue and source. The portraits stay separate from both the animated objects and the film. The film code loads on demand.
 
-GSAP ScrollTrigger reads one native scroll position. A separate, interruptible GSAP playback timeline follows elapsed time. The fixed stage stays in place for five viewport lengths. Playback drives the same scroll position. In `src/director.js` each integer is a composed camera view. A half-integer changes the active shot. Direct jumps skip intermediate cues.
+GSAP ScrollTrigger maps the native scroll position to a continuous camera coordinate in `src/director.js`. The first five intervals take one viewport height each. Each of the last four intervals takes 1.75 viewport heights. Only explicit navigation initiates a scroll tween, which the visitor can interrupt. The stage preserves its position through resizes.
+
+`src/ending.js` draws the hand panels, seal, smoke, steam, punch and rain on demand. The image and steam hold from coordinate 7.00 to 7.29. A camera move into the fist precedes the first crack at 7.77. At 8.04 the frozen impact frame becomes the texture for the triangles in `src/fracture.js`. Each shard rotates in 3D about its centroid and projects onto the canvas. Its travel and rotation depend only on scroll position. The final reveal finishes at 9. Reduced motion selects still frames. The ending works without WebGL.
 
 The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the lathed straw hat, painted weave, sailboat and weapons. `src/effects.js` contains the GLSL particles, water and energy streams and instanced leaves and debris.
 
-`src/timing.js` defines a 2.46-second action with contact at 620 ms. A GSAP label in `src/director.js` aligns the camera response, light pulse and Web Audio impact. `src/cinematics.js` draws the changing curves into one reusable indexed mesh. The blade trail follows the weapon’s rotation, including while the camera moves. A separate instanced mesh handles spray and sparks. Neither mesh draws while the action is idle. The cut streaks use the camera projection so they follow the new vanishing point when the screen rotates.
+`src/timing.js` defines the shared contact point for the camera, light and trails. `src/cinematics.js` draws the changing curves into one reusable indexed mesh. The blade trail follows the weapon’s rotation, including while the camera moves. A separate instanced mesh handles spray and sparks. Neither mesh draws while the action is idle. The cut streaks use the camera projection so they follow the new vanishing point when the screen rotates.
 
 Texture memory and work per frame are bounded with adjacent-scene preloading, batched geometry, capped resolution, adaptive drawing-buffer size and one visible group at a time. The browser paints text and environment plates at native resolution. Reduced motion keeps the camera and props still and skips moving title transitions. Loss of WebGL switches the models to matching static artwork.
 
-## Art, audio and dependencies
+## Art and dependencies
 
 The backgrounds, gold koi print, dry-brush ink mask, main brush lettering and four story titles were created with image generation. The brand mark, UI icons and controls are drawn in SVG. The cover and closing shot have alternate portrait compositions. No anime footage, external character models, existing soundtrack recordings or local screencasts are bundled.
 
-The Sound plugin generated an original 45.7-second instrumental, a 14-second ocean bed, thunder and a sword clash. The original takes are in the local, ignored `.source-audio/` folder. The browser receives MP3s from `public/audio/` only after sound is enabled. FFmpeg added fade envelopes for the loops and raised the quiet sea recording by 14 dB. Web Audio creates the continuous filtered wind, chapter-dependent ambience mix, bass envelopes, charging sweeps and transition sounds. The master gain fades into a compressor. Muting suspends the context after the fade.
+The closing paintings and ink titles are original generated assets. The punch has a dedicated portrait composition and the sword scene has a separate wide composition. The package has no audio assets, playback engine or external media dependency.
 
 The tested dependency versions are locked in `package-lock.json`. React and React DOM 19.3.1, Three.js 0.188.0, GSAP 3.15.1, Fontsource Barlow Condensed and Anton 5.3.1 are runtime dependencies. Vite 7.3.8 and Playwright Core 1.66.1 are development tools. Figtree body type comes from the local Taste playbill study. Font notices and library licenses are under `public/licenses/`. GSAP includes its own [standard license notice](https://gsap.com/standard-license/) in the package.
 
 ## Research and tools
 
-The film effects draw inspiration from [Tova Wesström’s real-time slash study](https://www.tovawesstrom.com/worksamples) for layered light and dark trails, [Eric Soares’s stylized water breakdown](https://80.lv/articles/stylized-water-production-tips) for the relationship between spray and the surface, and [Bruno Simon’s camera movement study](https://tympanus.net/codrops/2022/01/05/crafting-scroll-based-animations-in-three-js/) for camera inertia. The motion, meshes, GLSL and Web Audio cues are built in the project.
+The film effects draw inspiration from [Tova Wesström’s real-time slash study](https://www.tovawesstrom.com/worksamples) for layered light and dark trails, [Eric Soares’s stylized water breakdown](https://80.lv/articles/stylized-water-production-tips) for the relationship between spray and the surface, and [Bruno Simon’s camera movement study](https://tympanus.net/codrops/2022/01/05/crafting-scroll-based-animations-in-three-js/) for camera inertia. The motion, meshes and GLSL are built in the project.
 
 The Awwwards and Inspo MCP servers informed the framing and title hierarchy. The [Codrops camera-path walkthrough](https://tympanus.net/codrops/2026/07/07/building-a-scroll-driven-3d-gallery-using-a-blender-camera-path-with-three-js-and-gsap/) informed the spline and damping choices. The [Trionn breakdown](https://tympanus.net/codrops/2026/07/15/the-architecture-behind-trionn-coordinating-gsap-three-js-lenis-and-web-audio/) informed the shared animation and sound cues. I also compared [a React Three Fiber camera fly-through](https://tympanus.net/codrops/2023/02/14/animate-a-camera-fly-through-on-scroll-using-theatre-js-and-react-three-fiber/) and [scroll-driven shader and camera examples](https://tympanus.net/codrops/2025/11/19/how-to-build-cinematic-3d-scroll-experiences-with-gsap/). The plain Three.js renderer keeps the UI lifecycle separate from frame updates. The available video tools covered analysis. All motion is rendered in code.
 

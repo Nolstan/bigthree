@@ -2,99 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from './Icons'
 import { scenes, pad } from './scenes'
 
-function Sound({ audio }) {
-  const [enabled, setEnabled] = useState(audio.enabled)
-  const [volume, setVolume] = useState(audio.volume)
-  const [visible, show] = useState(false)
-  const [error, fail] = useState(false)
-  const timer = useRef()
-  const delayClose = (time = 1600) => {
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => show(false), time)
-  }
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const change = (on) => {
-    try {
-      audio.toggle(on)
-      setEnabled(on)
-    } catch {
-      fail(true)
-    }
-  }
-  return (
-    <div
-      className={'sound ' + (enabled ? 'live' : '')}
-      onMouseEnter={() => {
-        show(true)
-        clearTimeout(timer.current)
-      }}
-      onMouseLeave={() => delayClose(400)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) show(false)
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          show(false)
-          e.currentTarget.firstChild.focus()
-        }
-      }}
-    >
-      <button
-        aria-label="Sound"
-        aria-pressed={enabled}
-        onClick={() => {
-          if (volume === 0) {
-            audio.setVolume(0.58)
-            setVolume(0.58)
-          }
-          change(!enabled)
-          show(true)
-          delayClose(2400)
-        }}
-      >
-        <span className="waveform" aria-hidden="true">
-          {[7, 13, 20, 10, 16, 8, 12].map((h, i) => (
-            <i key={i} style={{ height: h, animationDelay: -0.21 * i + 's' }} />
-          ))}
-        </span>
-        <span>
-          Sound <b>{enabled ? 'On' : 'Off'}</b>
-        </span>
-      </button>
-      <div
-        className={'volume ' + (visible ? 'open' : '')}
-        onPointerEnter={() => clearTimeout(timer.current)}
-      >
-        {error ? (
-          <span>Audio unavailable</span>
-        ) : (
-          <>
-            <label htmlFor="volume">Volume</label>
-            <input
-              type="range"
-              id="volume"
-              min="0"
-              max="100"
-              value={Math.round(volume * 100)}
-              onFocus={() => {
-                clearTimeout(timer.current)
-                show(true)
-              }}
-              onChange={(e) => {
-                const n = Number(e.target.value) / 100
-                setVolume(n)
-                audio.setVolume(n)
-                if (!!n !== enabled) change(!!n)
-                delayClose(3000)
-              }}
-            />
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
 export function ChapterMenu({ current, close, choose, entries = scenes }) {
   const isCast = entries !== scenes
   const title = isCast ? 'Characters' : 'Chapters'
@@ -150,7 +57,7 @@ export function ChapterMenu({ current, close, choose, entries = scenes }) {
   )
 }
 
-export function Header({ index, move, onExit, audio, trigger, menu, onMenu, deck, ink = false }) {
+export function Header({ index, move, onExit, trigger, menu, onMenu, deck, ink = false }) {
   return (
     <header className="head">
       <div className="branding">
@@ -185,8 +92,6 @@ export function Header({ index, move, onExit, audio, trigger, menu, onMenu, deck
         ))}
       </nav>
       <div className="tools">
-        <Sound audio={audio} />
-        <span className="divider" />
         <button
           className="iconBtn"
           ref={trigger}
