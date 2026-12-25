@@ -1,12 +1,17 @@
 import { ease } from './timing'
-import { fracture, seed } from './fracture'
+import { eyeCut } from './eyeCut'
 import { reunion, scenes } from './scenes'
 
 const { sin, cos, PI, min, max } = Math
 const tau = PI * 2
 
+function seed(n) {
+  const x = sin(n * 86.237 + 12.59) * 19473.1
+  return x - Math.floor(x)
+}
+
 // Use a single lens for each shot and return its projected coordinates so
-// contacts, eye light and glass cracks stay attached to the painted details.
+// contact sparks and steam stay attached to the painted details.
 function plate(ctx, image, focus = .5, zoom = 1, vertical = .5, maxHeight = Infinity, maxWidth = Infinity) {
   if (!image?.naturalWidth) return
   const {width: w, height: h} = ctx.canvas
@@ -113,7 +118,7 @@ function handSigns(ctx, img, p) {
 function seal(ctx, frame, t) {
   if (!frame || t <= 0 || t >= 1) return
   const {x, y, dw, dh} = frame
-  const fingers = [[.429,.524],[.474,.722],[.59,.792],[.754,.757],[.85,.53]]
+  const fingers = [[.421,.537],[.47,.72],[.591,.798],[.753,.76],[.857,.532]]
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(dw, dh)
@@ -168,85 +173,31 @@ function smoke(ctx, p, portrait) {
   ctx.restore()
 }
 
-function steam(ctx, t) {
-  const { width:w, height:h } = ctx.canvas
+function steam(ctx, frame, t, portrait) {
+  if (!frame) return
+  const {x, y, dw, dh} = frame
+  const span = min(dw,dh)
   ctx.save()
   ctx.globalCompositeOperation = 'screen'
-  for (let i = 0; i < 9; i++) {
-    ctx.beginPath()
-    for (let j = 0; j <= 30; j++) {
-      const f = j / 30
-      const a = f * 9 + 6 * t + i
-      const r = 0.1 + 0.18 * seed(i) + f * 0.15 + sin(a) * 0.06
-      const x = w * (0.5 + (i % 2 ? 1 : -1) * r)
-      const y = h * (0.91 - 0.85 * f - t * 0.14)
-      ctx.lineTo(x, y)
+  // Two plumes roll up from the shoulders. Feather both edges by
+  // building density from overlapping wisps along curved paths.
+  for (const side of [-1, 1]) {
+    const root = x + dw * (portrait ? .485 : .59) + span * side * .22
+    const rise = span * .79
+    for (let i = 0; i < 28; i++) {
+      const f = (i / 28 + t * .52) % 1
+      const a = f * 8 - t * 3 + side
+      const px = root + side * span * (f * .12 + sin(a) * .05)
+      const py = y + dh * (portrait ? .5 : .65) - rise * f
+      const r = span * (.03 + f * .107)
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r)
+      g.addColorStop(0, '#fff8ec')
+      g.addColorStop(.48, '#fff8ec65')
+      g.addColorStop(1, '#ffffff00')
+      ctx.fillStyle = g
+      ctx.globalAlpha = sin(f * PI) * .17
+      ctx.fillRect(px-r, py-r, 2*r, 2*r)
     }
-    const g = ctx.createLinearGradient(0, h * 0.8, 0, 0)
-    g.addColorStop(0,'#ef8f8200')
-    g.addColorStop(0.32,'#ffd9cf6b')
-    g.addColorStop(1,'#ffd9cf00')
-    ctx.strokeStyle = g
-    ctx.lineWidth = w * (0.002 + seed(16+i) * 0.008)
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function velocity(ctx, progress, cx, cy) {
-  const { width:w, height:h } = ctx.canvas
-  ctx.save()
-  ctx.translate(cx, cy)
-  ctx.globalAlpha = .67 * (1 - progress)
-  ctx.scale(w,h)
-  for (let i = 0; i < 120; i++) {
-    ctx.rotate(2.39996)
-    const r = 0.08 + seed(i) * 0.34 + progress * 0.18
-    ctx.fillStyle = i % 3 ? '#fff4e399' : '#0f0405aa'
-    ctx.beginPath()
-    ctx.moveTo(r,0)
-    ctx.lineTo(1, 0.006 + 0.014 * seed(i + 8))
-    ctx.lineTo(1, -0.006)
-    ctx.fill()
-  }
-  ctx.restore()
-}
-
-function bankai(ctx, frame, t, portrait) {
-  if (!frame) return
-  const {x,y,dw,dh} = frame
-  const {width:w,height:h} = ctx.canvas
-  const ignition = ease(.24, .7, t)
-  const surge = sin(PI * ignition)
-  ctx.save()
-  ctx.fillStyle = 'rgba(7,0,1,' + (.77 * (1-ignition)) + ')'
-  ctx.fillRect(0,0,w,h)
-  ctx.globalCompositeOperation = 'lighter'
-  const eyeY = y + dh * (portrait ? .282 : .438)
-  const span = min(dw,dh)
-  for (const u of portrait ? [.375,.642] : [.429,.579]) {
-    const eyeX = x + dw * u
-    const radius = span * (.075 + .11 * surge)
-    const glow = ctx.createRadialGradient(eyeX,eyeY,0,eyeX,eyeY,radius)
-    glow.addColorStop(0, '#ff5022')
-    glow.addColorStop(.23, '#ed160c99')
-    glow.addColorStop(1, '#99000000')
-    ctx.globalAlpha = .33 + .54 * surge
-    ctx.fillStyle = glow
-    ctx.fillRect(eyeX-radius,eyeY-radius,2*radius,2*radius)
-  }
-  // Sparks only appear outside the central strip containing Ichigo's eyes.
-  ctx.strokeStyle = '#ff5727'
-  for (let i = 0; i < 68; i++) {
-    const a = seed(i + 210)
-    const px = w * (.5 + (i % 2 ? 1 : -1) * (.17 + .37 * a))
-    const py = h * (1 - ((seed(i) + t * (.45 + .65 * a)) % 1))
-    ctx.globalAlpha = (.32 + .6 * surge) * seed(i + 41)
-    ctx.lineWidth = 1 + span * .002 * a
-    ctx.beginPath()
-    ctx.moveTo(px,py)
-    ctx.lineTo(px - span * .005 * a, py + span * (.001 + .009 * a))
-    ctx.stroke()
   }
   ctx.restore()
 }
@@ -257,11 +208,11 @@ export function createEnding(section) {
   const ctx = canvas.getContext('2d', { alpha: false })
   const titles = section.querySelectorAll('.closingTitle')
   const frames = {}
-  let loaded, frozen, glass, raf, disposed = false
+  let loaded, raf, disposed = false
   let page = 0, reduced = false
   function load() {
     const assets = ['hand-seals', ...scenes.slice(reunion + 1).map(s => s.art),
-      'launch', 'gear-two-vertical', 'bankai-vertical', 'jet-vertical']
+      'gear-two-vertical', 'bankai-vertical']
     if (!loaded) loaded = Promise.all(assets.map(async art => {
       const img = frames[art] = new Image()
       img.src = '/art/' + art + '.webp'
@@ -284,70 +235,37 @@ export function createEnding(section) {
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w
       canvas.height = h
-      glass = frozen = null
     }
     const portrait = w < 0.9 * h
     // All layers, including steam and sparks, share this exact scroll hold.
-    const p = reduced ? Math.round(page) : page >= 7 && page < 7.29 ? 7 : page
-    const impact = portrait ? frames['jet-vertical'] : frames.jet
-    const strike = (surface, hit) => {
-      const frame = plate(surface, impact, portrait ? .5 : .61, 1 + hit * .15, .48)
-      if (!frame) return
-      const {x,y,dw,dh} = frame
-      const cx = max(.16 * w, x + dw * (portrait ? .48 : .357))
-      const cy = min(.75 * h, y + dh * (portrait ? .617 : .415))
-      if (hit < 1) velocity(surface, hit, cx, cy)
-      else glass ??= fracture(w, h, cx, cy)
-    }
+    const p = reduced ? Math.round(page) : page >= 7 && page < 7.3 ? 7 : page
+    const shade = reduced ? 0 : ease(7.67, 7.86, p) * (1 - ease(8.27, 8.54, p))
+    film.style.setProperty('--controls-light', 1 - .44 * shade)
     ctx.fillStyle = '#080609'
     ctx.fillRect(0,0,w,h)
     const title = (index, progress) => {
       const node = titles[index]
       node.hidden = progress === 0
       node.style.opacity = progress
-      node.style.clipPath = 'inset(0 ' + 100 * (1 - progress) + '% 0 0)'
+      node.style.clipPath = progress === 1 ? 'none' : 'inset(0 ' + 100 * (1 - progress) + '% 0 0)'
       node.inert = progress < 0.96
     }
     title(0, ease(5.33, 5.56, p) * (1 - ease(6.2, 6.4, p)))
-    title(1, ease(6.61, 6.91, p) * (1 - ease(7.29, 7.36, p)))
-    title(2, ease(8.59, 8.88, p))
+    title(1, ease(6.61, 6.91, p) * (1 - ease(7.3, 7.37, p)))
+    title(2, ease(8.74, 8.94, p))
     if (p < 6.09 && !reduced) {
       handSigns(ctx, frames['hand-seals'], p)
     } else if (p < 6.48) {
       const t = ease(6.09, 6.38, p)
-      const palm = plate(ctx, frames.palm, portrait ? .704 : .65,
-        reduced ? 1 : 1 + .055 * (1 - t), .37, 1.12)
+      const palm = plate(ctx, frames.palm, portrait ? .76 : .65,
+        reduced ? 1 : 1 + .055 * (1 - t), .37, 1.06)
       if (!reduced) seal(ctx, palm, t)
-    } else if (p < 7.36) {
+    } else if (p < 7.3) {
       const coil = portrait ? frames['gear-two-vertical'] : frames['gear-two']
-      plate(ctx, coil, portrait ? .485 : .683, 1, portrait ? .42 : .54, Infinity, 1.93)
-      if (!reduced) steam(ctx, ease(6.46, 7, p) + ease(7.29, 7.36, p))
-    } else if (p < 7.56) {
-      // A close cut lets the viewer see Luffy look up before the strike.
-      plate(ctx, frames.launch, .5, 1 + .08 * ease(7.36,7.56,p), .46, 1.06)
-    } else if (p < 8.04) {
-      const hit = ease(7.56, 7.75, p)
-      strike(ctx, hit)
-      if (!reduced && p > 7.72 && p < 7.87) {
-        ctx.fillStyle = 'rgba(255,240,223,' + 0.57 * sin(PI * (p - 7.72) / 0.15) + ')'
-        ctx.fillRect(0, 0, w, h)
-      }
-      if (p >= 7.77) glass?.split(ctx, ease(7.77, 8.015, p))
+      const stance = plate(ctx, coil, portrait ? .485 : .683, 1, portrait ? .42 : .54, Infinity, 1.93)
+      if (!reduced) steam(ctx, stance, ease(6.46, 7, p), portrait)
     } else {
-      const ichigo = portrait ? frames['bankai-vertical'] : frames.ichigo
-      const close = plate(ctx, ichigo, .5, 1, portrait ? .22 : .45, Infinity, 2.1)
-      if (!reduced) bankai(ctx, close, ease(8.04, 9, p), portrait)
-      if (!reduced && p < 8.72 && impact.naturalWidth) {
-        if (!frozen) {
-          frozen = document.createElement('canvas')
-          frozen.width = w
-          frozen.height = h
-          const still = frozen.getContext('2d')
-          strike(still, 1)
-          glass.split(still, 1)
-        }
-        glass.fly(ctx, frozen, (p - 8.04) / 0.68)
-      }
+      eyeCut(ctx, frames, reduced && p === 8 ? 8.13 : p, portrait)
     }
     if (!reduced && p > 6.14 && p < 6.84) smoke(ctx,p,portrait)
   }
@@ -367,13 +285,11 @@ export function createEnding(section) {
       film.toggleAttribute('data-closing', reveal === 1)
       section.style.opacity = reveal
       if (reveal) schedule()
-      else if (value < 4.8) frozen = glass = null
     },
     dispose() {
       disposed = true
       cancelAnimationFrame(raf)
       observer.disconnect()
-      frozen = glass = null
     },
   }
 }

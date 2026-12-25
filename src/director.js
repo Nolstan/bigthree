@@ -7,7 +7,7 @@ import { createEnding } from './ending'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: false })
 
-// Allow more travel for the hand signs, stillness, fracture and final reveal.
+// Allow more travel for the hand signs, stillness, eye match and final reveal.
 // The inverse is also used for chapter links, resize and keyboard navigation.
 const stretch = 1.75
 const distance = (p) => p <= reunion ? p : reunion + (p - reunion) * stretch
@@ -80,7 +80,7 @@ export function direct(root, setChapter) {
     stage.style.setProperty('--drift', -q * zoom * 7 + 'vw')
     stage.style.setProperty('--edge', zoom * zoom)
     // The old ink transition now closes and opens at the same scroll positions
-    // in both directions. It never covers the custom glass transition.
+    // in both directions. It never covers the eyeline match cut.
     const cover = ease(0.77, 1, Math.abs(q))
     curtain.style.opacity = cover
     curtain.style.transform = 'translateX(' + Math.sign(-q) * (1 - cover) * 88 + '%)'

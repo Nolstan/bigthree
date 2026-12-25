@@ -24,7 +24,7 @@ Use Node 20.19 or newer in the 20.x line, or 22.12 and above. The workspace has 
 - `npm test` runs the interaction, portrait and film checks in headless Chrome. They cover drag and release, six portrait viewport sizes, swipes, keyboard controls, history, silent navigation, reduced motion, WebGL fallback and resizing.
 - `TEST_BUILD=1 npm test` repeats those checks on the static build in `dist/`.
 - `node tests/touch.mjs` checks touchscreen card selection, vertical dragging in the throw area and direct access to the Gear 5 portrait.
-- `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the hold, glass impact, reverse navigation, silence and reduced motion.
+- `node tests/play.mjs` checks desktop and phone renders at fixed scroll positions, including the Gear Second hold, alignment of both pupils across the cut, reverse navigation, silence and reduced motion.
 - `node tests/accents.mjs` scrubs the four object effects and the reunion on desktop and phone. Screenshots go to `test-output/beat-*.jpg`. Set `SCREEN=wide` or `SCREEN=phone` to check one size.
 - `npm run screens` captures desktop and mobile views of the journey and film in `test-output/`. Use `node tests/covers.mjs` to check the cover alone at seven sizes.
 - `node tests/posters.mjs` rebuilds the four fallback WebPs from transparent WebGL frames. Run it after changing the models or the camera.
@@ -47,7 +47,7 @@ Browse the posters with the three series links, the character menu, the numbered
 
 The entire site is silent. **Characters** in the film header returns to the view that launched it. Scroll or swipe vertically to move forward and backward. The film waits for input at the prologue. Use the arrow keys, Page Up, Page Down or Space outside controls to step between chapters. Home and End take you to the first and last scenes. Open the menu to jump to a chapter and press Escape to dismiss it.
 
-Move the pointer to look around the original 3D environments. Drag the objects horizontally to orbit. Each action has a dedicated range in the scroll path. The object and its button are shortcuts that scroll through the corresponding effect. Scroll input cancels these shortcuts. The ending uses the same scroll position for every layer, so scrolling back puts each shard back into place.
+Move the pointer to look around the original 3D environments. Drag the objects horizontally to orbit. Each action has a dedicated range in the scroll path. The object and its button are shortcuts that scroll through the corresponding effect. Scroll input cancels these shortcuts. The ending uses the same scroll position for every layer, so scrolling back retraces the camera movement and restores Luffy’s gaze.
 
 | Chapter | Action | What to watch for |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Move the pointer to look around the original 3D environments. Drag the objects h
 | Bleach | Bankai | A dark crescent edged in red and blue follows the blade through its cut. |
 | Three worlds | Approach the reunion | Three trails converge and scatter into colored sparks. |
 
-The last four chapters are an original illustrated sequence with anonymous fighters. The supplied recordings provide motion references. No character performance clips or TYBW footage are included.
+The closing sequence adapts three supplied images. Naruto’s scene follows the five hand signs and palm strike in the diagram. Luffy holds his Gear Second stance with one fist planted on the ground. Ichigo faces the viewer between two blades in red light. Scroll back to reverse the sequence. No anime footage is embedded.
 
 ## Character artwork and dialogue
 
@@ -85,10 +85,10 @@ The English lines follow the linked editions, with capitalization adjusted for r
 | `#naruto` | Naruto Uzumaki | Forest shrine, fox in the moon, falling leaves and rotating kunai |
 | `#bleach` | Ichigo Kurosaki | Tilt from the sword tip, steel reflections and levitating rubble |
 | `#united` | The three worlds | Converging props give way to a second illustrated composition, separately framed for portrait screens |
-| `#summoning` | Hand seals | Three ink panels lead to a palm strike, expanding seal and smoke |
-| `#gear-second` | The hold | A fighter gathers steam, then pauses across a deliberate stretch of scroll |
-| `#impact` | The punch | Cracks spread from the fist and the old frame flies apart |
-| `#finale` | Bankai | A swordsman in the rain, with options to start again or exit the film |
+| `#summoning` | Naruto Uzumaki | Five hand signs lead to a palm strike, a black ink seal and smoke |
+| `#gear-second` | Monkey D. Luffy | Steam rises as Luffy crouches. He holds the pose before looking up. |
+| `#pressure` | Spiritual Pressure | Luffy’s stare drains to black. A thin red line crosses the screen and Ichigo’s eyes appear in exactly the same positions. |
+| `#finale` | Ichigo Kurosaki | Bankai in a red-lit close-up, with options to start again or exit the film |
 
 ## Implementation
 
@@ -98,7 +98,9 @@ React owns the controls and accessible titles. `src/Journey.jsx` maps native scr
 
 GSAP ScrollTrigger maps the native scroll position to a continuous camera coordinate in `src/director.js`. The first five intervals take one viewport height each. Each of the last four intervals takes 1.75 viewport heights. Only explicit navigation initiates a scroll tween, which the visitor can interrupt. The stage preserves its position through resizes.
 
-`src/ending.js` draws the hand panels, seal, smoke, steam, punch and rain on demand. The image and steam hold from coordinate 7.00 to 7.29. A camera move into the fist precedes the first crack at 7.77. At 8.04 the frozen impact frame becomes the texture for the triangles in `src/fracture.js`. Each shard rotates in 3D about its centroid and projects onto the canvas. Its travel and rotation depend only on scroll position. The final reveal finishes at 9. Reduced motion selects still frames. The ending works without WebGL.
+`src/ending.js` draws five hand signs between 5.53 and 6.09. The palm lands at 6.09 and smoke clears to show Luffy. His pose and the steam hold between 7.00 and 7.30. The close-up takes over at 7.30.
+
+`src/eyeCut.js` uses the pupil positions in the three close-up illustrations to match the eyes on desktop and phone. The camera pushes in, the color drains away and a red line crosses the shared eyeline. A mask reveals Ichigo’s eyes first. The camera pulls back from 8.13 to 8.84 and the Bankai title settles by 8.94. Reduced motion selects still frames. The ending works without WebGL. Old `#impact` links open the new Spiritual Pressure chapter.
 
 The dynamically imported `src/world.js` runs a single transparent Three.js renderer above painted backgrounds. Catmull–Rom curves describe azimuth, elevation and distance. A moving target, lens, roll, camera shift and damped pointer offset complete the rig. `src/models.js` builds the lathed straw hat, painted weave, sailboat and weapons. `src/effects.js` contains the GLSL particles, water and energy streams and instanced leaves and debris.
 
@@ -110,7 +112,7 @@ Texture memory and work per frame are bounded with adjacent-scene preloading, ba
 
 The backgrounds, gold koi print, dry-brush ink mask, main brush lettering and four story titles were created with image generation. The brand mark, UI icons and controls are drawn in SVG. The cover and closing shot have alternate portrait compositions. No anime footage, external character models, existing soundtrack recordings or local screencasts are bundled.
 
-The closing paintings and ink titles are original generated assets. The punch has a dedicated portrait composition and the sword scene has a separate wide composition. The package has no audio assets, playback engine or external media dependency.
+The [finale artwork prompts](ART_PROMPTS.md) document the reference adaptations. Gear Second and Bankai have separate portrait compositions. The site has no audio assets, playback engine or external media dependency.
 
 The tested dependency versions are locked in `package-lock.json`. React and React DOM 19.3.1, Three.js 0.188.0, GSAP 3.15.1, Fontsource Barlow Condensed and Anton 5.3.1 are runtime dependencies. Vite 7.3.8 and Playwright Core 1.66.1 are development tools. Figtree body type comes from the local Taste playbill study. Font notices and library licenses are under `public/licenses/`. GSAP includes its own [standard license notice](https://gsap.com/standard-license/) in the package.
 

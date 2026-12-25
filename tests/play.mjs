@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage({viewport:{width:1200,height:750}, hasTouch:true})
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
-    if (r.status() >= 400 || r.url().includes('/audio/')) errors.push(r.status() + ' ' + r.url())
+    if (r.status() >= 400 || /\/audio\/|\/art\/jet/.test(r.url())) errors.push(r.status() + ' ' + r.url())
   })
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0,500)) })
   await page.addInitScript(() => {
@@ -34,25 +34,49 @@ try {
     copy.getContext('2d').drawImage(c,0,0,100,70)
     return copy.toDataURL()
   })
+  const eyeline = () => page.locator('.frames').evaluate(c => {
+    const {width:w, height:h} = c
+    const ctx = c.getContext('2d')
+    const gap = Math.min(.55*w, Math.max(.427*w, .59*h))
+    const rgb = (x,y) => Array.from(ctx.getImageData(Math.round(x),Math.round(y),1,1).data.slice(0,3))
+    return [-1,1].map(side => {
+      const x = w/2 + side*gap/2
+      const y = h*.455
+      return {center:rgb(x,y), lower:rgb(x,y+.061*gap), above:rgb(x,y-.28*gap)}
+    })
+  })
   for (const [size,width,height] of [['wide',1200,750],['phone',390,844]]) {
     await page.setViewportSize({width,height})
     await page.waitForTimeout(450)
     const snaps = new Map()
-    for (const p of [5.53,5.655,5.78,5.905,6.03,6.13,6.42,7.05,7.24,7.46,7.62,8,8.32,8.56,9]) {
+    for (const p of [5.53,5.655,5.78,5.905,6.03,6.13,6.42,7.05,7.24,7.34,7.46,7.62,7.77,7.91,8,8.12,8.32,8.56,8.76,9]) {
       await seek(p)
       snaps.set(p, await sample())
-      if ([5.53,5.78,6.03,6.13,7.05,7.46,8,8.32,9].includes(p))
+      if ([7.77,8.12].includes(p)) {
+        for (const {center,lower,above} of await eyeline()) {
+          if (p === 7.77) {
+            assert.ok(Math.max(...center) < 35, 'expected Luffy’s pupil at the match point')
+            assert.ok(Math.min(...lower) > 70 && Math.max(...lower) - Math.min(...lower) < 8,
+              'Luffy’s eyes should remain visible in grayscale')
+          } else {
+            assert.ok(center[0] > 195 && center[0] > center[1] + 50,
+              'expected Ichigo’s red iris at the same match point')
+            assert.ok(Math.max(...above) < 15, 'the eyes should appear before the rest of the face')
+          }
+        }
+      }
+      if ([5.53,5.78,6.03,6.13,7.05,7.34,7.46,7.62,7.77,7.91,8,8.12,8.32,8.56,8.76,9].includes(p))
         await page.screenshot({path:'test-output/closing-' + size + '-' + p + '.jpg',quality:86})
     }
     assert.equal(snaps.get(7.05),snaps.get(7.24),'pose changes during the hold')
     assert.equal(new Set(snaps.values()).size,snaps.size - 1)
-    for (const p of [8.32,8,7.62,7.46,7.05,5.655,6.13]) {
+    for (const p of [8.56,8.32,8.12,8,7.91,7.77,7.62,7.46,7.05,5.655,6.13]) {
       await seek(p)
       assert.equal(await sample() === snaps.get(p),true,'Frame changed on reverse scroll at ' + p)
     }
     await page.waitForTimeout(650)
     assert.equal(await sample() === snaps.get(6.13),true,'The frame advanced by itself')
-    console.log(size, 'five seals, palm, hold, glance, impact, reverse, final scene and idle verified')
+    console.log(size, 'five seals, palm, hold, gaze, eye match, reverse, final scene and idle verified')
   }
   await page.keyboard.press('End')
   await page.waitForSelector('.bankai .brush:visible')
@@ -66,6 +90,10 @@ try {
   assert.equal(await sample() === first,true)
   await page.keyboard.press('End')
   await page.waitForSelector('.film[data-scene="finale"]')
+  await page.goto(url + '?legacy=1#impact')
+  await page.waitForSelector('.film.ready[data-scene="pressure"]')
+  await page.goto(url + '?chapter=1#pressure')
+  await page.waitForSelector('.film.ready[data-scene="pressure"]')
   assert.equal(await page.locator('audio,video,.sound,.volume').count(),0)
   assert.deepEqual(errors, [])
   console.log('Menu, keyboard, silence and reduced motion passed')

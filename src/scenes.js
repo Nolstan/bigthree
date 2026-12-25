@@ -80,12 +80,12 @@ export const scenes = [
     alt: 'Monkey D. Luffy crouches low with one fist on the stone and his straw hat on his back. Steam rises, then holds still.',
   },
   {
-    id: 'impact',
-    name: 'Impact',
-    art: 'jet',
-    focus: '70%',
-    color: '#ff5849',
-    alt: 'Luffy looks up and punches the glass. Cracks spread from his knuckles and the fragments fly apart.',
+    id: 'pressure',
+    name: 'Spiritual Pressure',
+    art: 'launch',
+    focus: '50%',
+    color: '#ef2418',
+    alt: 'Luffy looks up. The color drains away. A single red line cuts through the dark and Ichigo’s eyes appear where Luffy’s were.',
   },
   {
     id: 'finale',
@@ -98,10 +98,11 @@ export const scenes = [
 ]
 export const reunion = scenes.findIndex((scene) => scene.id === 'united')
 export const last = scenes.length - 1
-export const inFilm = () => scenes.some((s) => '#' + s.id === location.hash)
-export const chapter = () =>
-  Math.max(
-    0,
-    scenes.findIndex((s) => '#' + s.id === location.hash),
-  )
+// Keep previously shared links to the ninth chapter working.
+const filmIndex = () => {
+  const hash = location.hash === '#impact' ? '#pressure' : location.hash
+  return scenes.findIndex((s) => '#' + s.id === hash)
+}
+export const inFilm = () => filmIndex() >= 0
+export const chapter = () => Math.max(0, filmIndex())
 export const pad = (n) => String(n).padStart(2, '0')

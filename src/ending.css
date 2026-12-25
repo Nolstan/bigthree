@@ -57,6 +57,7 @@
   --line: 48%;
   left: 5.5%;
   width: min(30vw, 54svh);
+  filter: drop-shadow(0 2px 5px #042348) drop-shadow(0 3px 12px #04112896);
 }
 .bankai {
   width: min(27vw, 47svh);
@@ -70,6 +71,9 @@
 }
 .ending[hidden], .closingTitle[hidden] { display: none }
 .film[data-closing] .content, .film[data-closing] .print, .film[data-closing] .world { visibility: hidden }
+.film[data-closing] main > :is(header,footer):not(:hover,:focus-within) {
+  opacity: var(--controls-light, 1);
+}
 .film .chapters .head { z-index: 1 }
 .film .chapters .all { padding-block: max(84px,12svh) 5svh }
 .film .chapters .all button {
@@ -96,7 +100,9 @@
   .closingTitle .heading i {width: 1.4em}
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .bankai { bottom: 21% }
+  .bankai { bottom: 21%; left: 4% }
+  .summon { bottom: 19% }
+  .second { bottom: 21% }
   .closingTitle .heading { font-size: 13px }
   .bankai .brush { margin-top: 1vh; height: 44px }
 }

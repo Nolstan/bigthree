@@ -135,7 +135,7 @@ export default function Film({ onExit }) {
           {index < last ? (
             <button className="explore" onClick={() => director.current.advance(1)} aria-label="Scroll to the next scene">
               <span className="mouse" />
-              <span>{index === 7 ? 'Scroll to strike' : index === 8 ? 'Scroll to break through' : 'Scroll to explore'}</span>
+              <span>{index === 7 ? 'Scroll to continue' : index === 8 ? 'Scroll to reveal' : 'Scroll to explore'}</span>
             </button>
           ) : (
             <button className="playMode" onClick={onExit}>
